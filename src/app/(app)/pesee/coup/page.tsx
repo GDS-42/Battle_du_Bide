@@ -13,10 +13,12 @@ import { stageLabel, bmi, bmiView, stepOfStage } from '@/lib/engine/silhouette';
 import { rewardsFor } from '@/lib/career';
 import { fighterStyle } from '@/lib/look';
 import { personalSeries } from '@/lib/progress';
+import { sportToday } from '@/lib/sport-log';
 import { liveBattles } from '@/lib/weighin';
 import { localDate, now, prettyDate, zonedInstant } from '@/lib/time';
 import { Countdown } from '@/components/Countdown';
 import { Fighter } from '@/components/Fighter';
+import { SportBox } from '@/components/SportBox';
 import { WeightChart } from '@/components/WeightChart';
 import { BmiTarget, chartTarget } from '@/components/BmiTarget';
 import { Burst, Gauge, Icon, RingScene, Ribbon, TopBar } from '@/components/ui';
@@ -37,6 +39,7 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
   const g = await personalSeries(user.id, today);
   const reward = (await rewardsFor([user.id], at)).get(user.id);
   const live = await liveBattles(user.id);
+  const sport = await sportToday(user, at, live);
   const [from, to] = (sp.transfo ?? '').split('-');
   const transfo = STAGE_K[from] !== undefined && STAGE_K[to] !== undefined ? { from, to } : null;
   const newBadges = (sp.badges ?? '').split(',').map((k) => BADGES.find((x) => x.key === k)).filter((x) => !!x);
@@ -117,6 +120,8 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
           </div>
         ) : null}
 
+        <SportBox done={sport.row?.kind ?? null} canCancel={sport.canCancel} counts={sport.counts} damage={RULES.SPORT_DAMAGE} />
+
         {cards.map(({ b, p, sup, rivals, rivalsDone }) => (
           <div key={b.id} className="card flex flex-col gap-3 p-4">
             <div className="flex items-baseline justify-between gap-2">
@@ -131,12 +136,13 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
               <p className="text-sm text-lilas">
                 {today < b.startDate
                   ? `Échauffement : tes pesées d'ici le ${prettyDate(b.startDate)} fixent ton poids de départ.`
-                  : `Pesée après l'heure du combat (${b.fightTime}) : pas de coup ce soir, mais ta série continue${p && p.combo > 1 ? ` (combo ×${p.combo})` : ''} et ta tendance est à jour. Demain, pèse-toi avant ${b.fightTime} !`}
+                  : `Pesée après l'heure du combat (${b.fightTime}) : ${p?.attack.off ? 'ton jab est parti tout seul,' : 'pas de coup ce soir, mais'} ta série continue${p && p.combo > 1 ? ` (combo ×${p.combo})` : ''} et ta tendance est à jour. Demain, pèse-toi avant ${b.fightTime} !`}
               </p>
             ) : (
               <>
                 <Line k="JAB" d={`Pesée du jour · combo ×${p.combo}`} v={p.attack.jab} />
                 <Line k="CROCHET" d={p.attack.crochet > 0 ? `Tendance −${fmt(p.attack.crochetPct, 2)} %, nouveau plus bas du round` : p.attack.flagged ? 'Pesée inhabituelle : à confirmer demain' : 'Bloqué : la tendance n’a pas battu ton plus bas du round'} v={p.attack.crochet} dim={p.attack.crochet === 0} />
+                {p.attack.sport > 0 ? <Line k="UPPERCUT" d="Ta séance de sport" v={p.attack.sport} /> : null}
                 {p.attack.super > 0 ? <Line k="SUPER" d={`« ${user.superMove || 'Le Super Coup'} »`} v={p.attack.super} /> : null}
                 <div className="flex items-center justify-between gap-3 border-t-2 border-prune pt-3">
                   <div className="flex flex-col gap-1">

@@ -1,7 +1,7 @@
 // Moteur de battle : fonction pure et déterministe.
 // À partir des pesées et des supers déclenchés, recalcule toute la battle jour par jour.
 import { addDays, dayDiff } from '../time';
-import { BOSS_ID, RULES } from './rules';
+import { BOSS_ID, isOffDay, RULES } from './rules';
 import type {
   BattleState, DayFight, EngineBattle, EngineInput, EngineWeighIn, PairingDay, PlayerAttack,
   PlayerDay, PlayerSummary, RoundPairingResult, RoundResult, Side, SideAttack, Standing
@@ -62,7 +62,7 @@ export function rivalsOn(b: EngineBattle, userId: string, date: string): { oppon
 }
 
 function emptyAttack(): PlayerAttack {
-  return { weighed: false, late: false, combo: 0, flagged: false, jab: 0, crochet: 0, crochetPct: 0, super: 0, total: 0, blocked: false, gardeUsed: false };
+  return { weighed: false, late: false, combo: 0, flagged: false, jab: 0, crochet: 0, crochetPct: 0, super: 0, sport: 0, total: 0, off: false, blocked: false, gardeUsed: false };
 }
 
 /** Une pesée par jour : la première. */
@@ -82,7 +82,7 @@ export interface PlayerSim {
 /** Simule un joueur du jour de départ jusqu'à `until` (inclus). */
 export function simulatePlayer(
   userId: string,
-  input: Pick<EngineInput, 'weighIns' | 'supers'>,
+  input: Pick<EngineInput, 'weighIns' | 'supers' | 'sports'>,
   startDate: string,
   until: string
 ): PlayerSim {
@@ -92,12 +92,18 @@ export function simulatePlayer(
   const lateDays = new Set(mine.filter((w) => w.late).map((w) => w.date));
   const supers = new Set(input.supers.filter((s) => s.userId === userId).map((s) => s.date));
 
-  const warm = [...byDay.entries()].filter(([d]) => d < startDate).map(([, w]) => w);
+  const sports = new Map<string, number>();
+  for (const s of input.sports ?? []) if (s.userId === userId) sports.set(s.date, (sports.get(s.date) ?? 0) + 1);
+
+  const warmDays = [...byDay.entries()].filter(([d]) => d < startDate);
+  const warm = warmDays.map(([, w]) => w);
   const last3 = warm.slice(-3);
   let startWeight: number | null = last3.length ? last3.reduce((s, x) => s + x, 0) / last3.length : null;
   let trend: number | null = startWeight;
   let lastAccepted: number | null = warm.length ? warm[warm.length - 1] : null;
   let pending: number | null = null;
+  let lastWeighIn: string | null = warmDays.length ? warmDays[warmDays.length - 1][0] : null;
+  const jabFor = (c: number) => (c >= RULES.COMBO_TIER_2 ? RULES.JAB[2] : c >= RULES.COMBO_TIER_1 ? RULES.JAB[1] : RULES.JAB[0]);
   let combo = 0, garde = 0, gauge = 0, bestCombo = 0, supersUsed = 0;
   let roundLow: number | null = null;
   const days: PlayerDay[] = [];
@@ -108,8 +114,15 @@ export function simulatePlayer(
     if (i % 7 === 0) roundLow = trend;
     const w = byDay.get(d);
     const att = emptyAttack();
+    att.sport = RULES.SPORT_DAMAGE * (sports.get(d) ?? 0);
+    const late = lateDays.has(d);
+    // Jour off : pas de pesée à l'heure du combat, mais la dernière est récente. Le jab part tout seul. Une pesée tardive
+    // n'y change rien : le combat est déjà révélé, il doit rester tel quel.
+    if ((w === undefined || late) && isOffDay(lastWeighIn, d)) {
+      att.off = true;
+      att.jab = jabFor(combo);
+    }
     if (w !== undefined) {
-      const late = lateDays.has(d);
       att.weighed = !late;
       att.late = late;
       let accepted: boolean;
@@ -121,6 +134,10 @@ export function simulatePlayer(
         else if (pending !== null && Math.abs(w - pending) / pending <= RULES.CONFIRM) accepted = true;
         else { accepted = false; pending = w; }
         if (accepted) {
+          // Jours off : la tendance rattrape le trou, comme si le poids avait suivi une ligne droite entre les deux pesées.
+          // Sans cela, elle prendrait un jour de retard par pesée sautée, et le crochet avec elle.
+          const gap = lastWeighIn !== null && d >= RULES.OFF_FROM ? Math.min(RULES.OFF_MAX, dayDiff(lastWeighIn, d) - 1) : 0;
+          for (let g = 1; g <= gap; g++) trend = trend + RULES.ALPHA * (ref + ((w - ref) * g) / (gap + 1) - trend);
           trend = trend + RULES.ALPHA * (w - trend);
           lastAccepted = w;
           pending = null;
@@ -133,7 +150,7 @@ export function simulatePlayer(
       gauge = Math.min(RULES.SUPER_MAX, gauge + 1);
       // Une pesée tardive ne frappe pas : le plus bas du round ne bouge pas, le crochet attendra la prochaine pesée à l'heure.
       if (!late) {
-        att.jab = combo >= RULES.COMBO_TIER_2 ? RULES.JAB[2] : combo >= RULES.COMBO_TIER_1 ? RULES.JAB[1] : RULES.JAB[0];
+        att.jab = jabFor(combo);
         if (accepted && roundLow !== null && trend < roundLow - 1e-9) {
           const pct = ((roundLow - trend) / startWeight) * 100;
           att.crochetPct = Math.round(pct * 100) / 100;
@@ -147,8 +164,10 @@ export function simulatePlayer(
           gauge = 0;
           supersUsed += 1;
         }
-        att.total = r1(att.jab + att.crochet + att.super);
       }
+      lastWeighIn = d;
+    } else if (att.off) {
+      // rien ne bouge : ni la série, ni les gardes, ni la jauge
     } else if (combo > 0 && garde > 0) {
       garde -= 1;
       att.gardeUsed = true;
@@ -156,7 +175,11 @@ export function simulatePlayer(
       combo = 0;
     }
     att.combo = combo;
-    days.push({ date: d, weight: w ?? null, trend: trend === null ? null : Math.round(trend * 100) / 100, combo, garde, gauge, attack: att });
+    att.total = r1(att.jab + att.crochet + att.super + att.sport);
+    days.push({
+      date: d, weight: w ?? null, trend: trend === null ? null : Math.round(trend * 100) / 100, combo, garde, gauge,
+      missed: lastWeighIn === null ? 0 : dayDiff(lastWeighIn, d), attack: att
+    });
   }
   return { startWeight, days, bestCombo, supers: supersUsed };
 }
@@ -165,21 +188,21 @@ export function simulatePlayer(
 function bossAttack(others: SideAttack[]): SideAttack {
   const mean = others.length ? others.reduce((s, a) => s + a.total, 0) / others.length : 0;
   const total = r1(Math.max(RULES.BOSS_MIN, mean));
-  return { total, jab: total, crochet: 0, super: 0, teamBonus: 0, members: {} };
+  return { total, jab: total, crochet: 0, super: 0, sport: 0, teamBonus: 0, members: {} };
 }
 
 function sideAttack(side: Side, dayIdx: number, sims: Map<string, PlayerSim>, format: EngineBattle['format']): SideAttack {
   const members: Record<string, PlayerAttack> = {};
-  let sum = 0, jab = 0, crochet = 0, sup = 0, allWeighed = side.members.length > 0;
+  let sum = 0, jab = 0, crochet = 0, sup = 0, sport = 0, allPresent = side.members.length > 0;
   for (const uid of side.members) {
     const a = sims.get(uid)?.days[dayIdx]?.attack ?? emptyAttack();
     members[uid] = a;
-    sum += a.total; jab += a.jab; crochet += a.crochet; sup += a.super;
-    if (!a.weighed) allWeighed = false;
+    sum += a.total; jab += a.jab; crochet += a.crochet; sup += a.super; sport += a.sport;
+    if (!a.weighed && !a.off) allPresent = false;
   }
   const n = Math.max(1, side.members.length);
-  const teamBonus = format === 'equipes' && side.members.length > 1 && allWeighed ? RULES.TEAM_BONUS : 0;
-  return { total: r1(sum / n + teamBonus), jab: r1(jab / n), crochet: r1(crochet / n), super: r1(sup / n), teamBonus, members };
+  const teamBonus = format === 'equipes' && side.members.length > 1 && allPresent ? RULES.TEAM_BONUS : 0;
+  return { total: r1(sum / n + teamBonus), jab: r1(jab / n), crochet: r1(crochet / n), super: r1(sup / n), sport: r1(sport / n), teamBonus, members };
 }
 
 function sideWeighIns(side: Side, dayIdx: number, sims: Map<string, PlayerSim>): number {

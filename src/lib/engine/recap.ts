@@ -1,7 +1,7 @@
 // Bilan d'un round pour un joueur : résultat de son camp et ses statistiques de la semaine. Pur et testé.
 import { trailedAtMidRound } from './badges';
 import { roundPairings } from './battle';
-import { BOSS_ID } from './rules';
+import { BOSS_ID, RULES } from './rules';
 import type { BattleState } from './types';
 
 export type RoundFeat = 'perfect' | 'ko' | 'boss' | 'comeback' | 'super';
@@ -42,6 +42,10 @@ export interface RoundRecap {
   bestHit: number;
   crochets: number;
   supers: number;
+  /** Séances de sport qui ont frappé pendant le round. */
+  sports: number;
+  /** Jours off : pas de pesée à l'heure, le jab est parti tout seul. */
+  off: number;
   /** Série (jours de pesée d'affilée) au dernier soir joué. */
   combo: number;
   /** Évolution de la tendance sur le round, en % du poids de départ (positif = perte) ; null sans poids de départ. */
@@ -67,7 +71,7 @@ export function roundRecap(state: BattleState, userId: string, roundIndex: numbe
   if (!pair) return null;
   const me = pair.a === mine.id ? 'a' : 'b', opp = me === 'a' ? 'b' : 'a';
 
-  let days = 0, weighIns = 0, late = 0, bestHit = 0, crochets = 0, supers = 0, combo = 0;
+  let days = 0, weighIns = 0, late = 0, bestHit = 0, crochets = 0, supers = 0, sports = 0, off = 0, combo = 0;
   for (const d of state.days) {
     if (d.roundIndex !== roundIndex) continue;
     const p = d.pairings.find((x) => x.a === mine.id || x.b === mine.id);
@@ -79,6 +83,8 @@ export function roundRecap(state: BattleState, userId: string, roundIndex: numbe
     if (att.late) late += 1;
     if (att.crochet > 0) crochets += 1;
     if (att.super > 0) supers += 1;
+    if (att.sport > 0) sports += Math.round(att.sport / RULES.SPORT_DAMAGE);
+    if (att.off) off += 1;
     bestHit = Math.max(bestHit, att.total);
     combo = att.combo;
   }
@@ -117,7 +123,7 @@ export function roundRecap(state: BattleState, userId: string, roundIndex: numbe
     mySide: mine.id, oppSide: pair[opp],
     hp: { me: Math.max(0, Math.round(pair.hp[me])), opp: Math.max(0, Math.round(pair.hp[opp])) },
     damage: { me: Math.round(pair.damage[me]), opp: Math.round(pair.damage[opp]) },
-    days, weighIns, late, bestHit: Math.round(bestHit), crochets, supers, combo, lossPct,
+    days, weighIns, late, bestHit: Math.round(bestHit), crochets, supers, sports, off, combo, lossPct,
     nextOpponent,
     feats,
     rank: rankIdx >= 0 ? rankIdx + 1 : null,

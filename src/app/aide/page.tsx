@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { GOLD_STREAK } from '@/lib/engine/badges';
 import { BOSS_NAME, RULES } from '@/lib/engine/rules';
+import { SPORT_MIN_MINUTES } from '@/lib/sport';
 import { fighterStyle } from '@/lib/look';
 import { Icon, Ribbon, TopBar } from '@/components/ui';
 
@@ -59,15 +60,19 @@ export default async function AidePage() {
             <Bullet dark>Une seule pesée suffit pour toutes tes battles.</Bullet>
           </ul>
           <div className="rounded-2xl border-[3px] border-encre bg-creme px-3 py-2.5 text-[15px] leading-snug">
-            <b>Trop tard ?</b> Une pesée après l'heure du combat ne donne pas de coup ce soir-là, mais elle sauve ta série
+            <b>Un jour sans balance ?</b> Aucun souci : jusqu'à {RULES.OFF_MAX} jours d'affilée, tu es en <b>jour off</b>. Ton jab part tout seul,
+            ta série attend, et ta tendance rattrape les jours sautés à ta prochaine pesée.
+          </div>
+          <div className="rounded-2xl border-[3px] border-encre bg-creme px-3 py-2.5 text-[15px] leading-snug">
+            <b>Trop tard ?</b> Une pesée après l'heure du combat ne change pas le combat déjà joué, mais elle sauve ta série
             et met ta tendance à jour. Ton crochet attendra ta prochaine pesée à l'heure.
           </div>
           <p className="flex gap-2 text-[14px] leading-snug">
             <Icon name="bell" size={20} className="shrink-0" />
             <span>
               Un rappel t'arrive à ton heure de pesée si tu ne t'es pas encore pesé (tu la règles dans ton <b>Profil</b>).
-              Tu es aussi prévenu dès que ton adversaire du round s'est pesé, et une alerte « Série en danger » tombe une heure
-              avant le combat si ta série est en jeu. Un compte à rebours t'indique partout le temps qu'il reste.
+              Tu es aussi prévenu dès que ton adversaire du round s'est pesé, et une alerte tombe une heure
+              avant le combat si ta série est vraiment en jeu (jamais pour un premier jour off). Un compte à rebours t'indique partout le temps qu'il reste.
             </span>
           </p>
         </div>
@@ -92,25 +97,29 @@ export default async function AidePage() {
         <Block icon="glove" title="Tes coups">
           <div className="flex flex-col gap-3">
             <Move k="JAB">
-              Tu t'es pesé avant le combat : {pv(RULES.JAB[0])}. Puis {pv(RULES.JAB[1])} dès {RULES.COMBO_TIER_1} jours de série,
+              Tu t'es pesé avant le combat, ou tu es en jour off : {pv(RULES.JAB[0])}. Puis {pv(RULES.JAB[1])} dès {RULES.COMBO_TIER_1} jours de série,
               et {pv(RULES.JAB[2])} dès {RULES.COMBO_TIER_2} jours.
             </Move>
             <Move k="CROCHET">
               Ta tendance passe sous ton plus bas du round ? Crochet ! Plus tu descends, plus ça cogne
               ({pv(CROCHET_PER_TENTH)} par 0,1&nbsp;% de baisse, sans plafond).
             </Move>
+            <Move k="UPPERCUT">
+              Tu as fait du sport aujourd'hui (au moins {SPORT_MIN_MINUTES} minutes) ? Déclare-le en deux gestes : +{pv(RULES.SPORT_DAMAGE)}, même sans pesée.
+              Une séance par jour. Déclarée après le combat, elle compte pour celui du lendemain.
+            </Move>
             <Move k="SUPER">
               Chaque jour de pesée ajoute un cran à ta jauge. À {RULES.SUPER_MAX} crans, choisis ton soir : déclenche ton super avant
               l'heure du combat, pèse-toi ce jour-là, et c'est +{pv(RULES.SUPER_DAMAGE)}. La jauge se garde d'une semaine à l'autre.
             </Move>
             <Move k="GARDE">
-              Tous les {RULES.GARDE_EVERY} jours de série, tu gagnes une garde ({RULES.GARDE_MAX} au maximum). Un jour sans pesée,
-              elle s'active toute seule : ta série est sauvée, mais ce soir-là, tu ne frappes pas.
+              Tous les {RULES.GARDE_EVERY} jours de série, tu gagnes une garde ({RULES.GARDE_MAX} au maximum). Après {RULES.OFF_MAX} jours off,
+              elle s'active toute seule : ta série est sauvée, mais ton jab ne part plus.
             </Move>
           </div>
           <ul className="flex flex-col gap-2 border-t-2 border-prune pt-3 text-[14px] leading-snug text-lilas">
-            <Bullet>La série (ton « combo »), c'est le nombre de jours de pesée d'affilée.</Bullet>
-            <Bullet>Pas pesé et pas de garde : pas de coup ce soir, et ta série repart de zéro.</Bullet>
+            <Bullet>La série (ton « combo »), c'est le nombre de jours de pesée d'affilée. Les jours off la mettent en pause.</Bullet>
+            <Bullet>Plus de {RULES.OFF_MAX} jours sans pesée et plus de garde : ton jab s'arrête, et ta série repart de zéro.</Bullet>
             <Bullet>Ta tendance stagne ou remonte ? Aucune sanction : ton jab part quand même, seul le crochet est bloqué.</Bullet>
             <Bullet>Tout est compté en % de ton poids de départ : petit ou grand gabarit, à effort égal, on frappe aussi fort.</Bullet>
           </ul>
@@ -150,7 +159,7 @@ export default async function AidePage() {
             <Bullet>
               <b className="text-soleil">Flamme du ring</b> : elle grandit chaque jour où tous les joueurs se pèsent. À {RULES.FLAME_TIERS[0]},{' '}
               {RULES.FLAME_TIERS[1]} et {RULES.FLAME_TIERS[2]} jours d'affilée, le décor du ring s'embellit, et un décor gagné reste acquis.
-              Un seul absent, et le compteur repart de zéro : une pesée tardive l'entretient, une garde non.
+              Un jour off la met en pause ; au-delà de {RULES.OFF_MAX} jours d'absence, le compteur repart de zéro.
             </Bullet>
             <Bullet>À l'heure du combat, les coups du jour sont échangés. Chaque combat se revoit en replay.</Bullet>
             <Bullet>À la fin de chaque round, ton bilan t'attend, avec une image à partager (touche un round sur le ring).</Bullet>
@@ -197,9 +206,9 @@ export default async function AidePage() {
         {/* 8. Badges et récompenses */}
         <Block icon="trophy" title="Badges et récompenses">
           <ul className="flex flex-col gap-2 text-[15px] leading-snug">
-            <Bullet>Des <b className="text-soleil">badges</b> saluent ta régularité, ta progression et tes combats. Tu les retrouves dans ton Profil.</Bullet>
+            <Bullet>Des <b className="text-soleil">badges</b> saluent ta régularité, ta progression, ton sport et tes combats. Tu les retrouves dans ton Profil.</Bullet>
             <Bullet>
-              <b className="text-soleil">Gants dorés</b> : à {GOLD_STREAK} jours de pesée d'affilée,{' '}
+              <b className="text-soleil">Gants dorés</b> : à {GOLD_STREAK} jours de série,{' '}
               {bd ? 'ton combattant porte une médaille dorée, et la garde tant que ta série tient.' : 'tes gants deviennent dorés, et le restent tant que ta série tient.'}
             </Bullet>
             <Bullet>

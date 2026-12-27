@@ -8,7 +8,10 @@ import { displayName, endDateOf, fightPending, loadBundle, roundOf, wordOfDay } 
 import { liveBattles } from '@/lib/weighin';
 import { dayName, localDate, now, zonedInstant } from '@/lib/time';
 import { Icon, TopBar } from '@/components/ui';
+import { RULES } from '@/lib/engine/rules';
+import { sportToday } from '@/lib/sport-log';
 import { Countdown } from '@/components/Countdown';
+import { SportBox } from '@/components/SportBox';
 import { WeighForm } from './WeighForm';
 
 export const metadata: Metadata = { title: 'Pesée du matin' };
@@ -20,6 +23,7 @@ export default async function PeseePage() {
   const [existing] = await db.select().from(weighIns).where(and(eq(weighIns.userId, user.id), eq(weighIns.date, today))).limit(1);
   const [prev] = await db.select().from(weighIns).where(and(eq(weighIns.userId, user.id), lt(weighIns.date, today))).orderBy(desc(weighIns.date)).limit(1);
   const live = await liveBattles(user.id);
+  const sport = await sportToday(user, at, live);
 
   // Contexte des battles du jour : rivaux déjà pesés, heure du combat, photo demandée ?
   const rivals: string[] = [];
@@ -63,6 +67,7 @@ export default async function PeseePage() {
         photoWord={photo ? wordOfDay(today) : null}
         noBattle={!live.length}
       />
+      <div className="px-4 pb-6"><SportBox done={sport.row?.kind ?? null} canCancel={sport.canCancel} counts={sport.counts} damage={RULES.SPORT_DAMAGE} /></div>
     </main>
   );
 }

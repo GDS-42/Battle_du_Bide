@@ -17,6 +17,7 @@
   --color-creme: #FFF4E3;
   --color-encre: #140A22;
   --color-lilas: #CDB8F0;
+  --color-cyan: #5CE1FF;
   --font-display: 'Lilita One', system-ui, sans-serif;
   --font-sans: 'Rubik Variable', system-ui, sans-serif;
   --animate-shake: shake 0.35s linear;
@@ -79,6 +80,7 @@ body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; 
   .btn-soleil { background: var(--color-soleil); color: var(--color-encre); }
   .btn-magenta { background: var(--color-magenta); color: #fff; }
   .btn-violet { background: var(--color-violet); color: var(--color-creme); }
+  .btn-cyan { background: var(--color-cyan); color: var(--color-encre); }
   .btn-ghost { background: transparent; color: var(--color-soleil); border-color: var(--color-soleil); box-shadow: none; }
   .card { background: var(--color-violet); border: 3px solid var(--color-encre); border-radius: 18px; box-shadow: 0 6px 0 var(--color-encre); }
   .card-line { border: 2px solid var(--color-prune); border-radius: 16px; }
@@ -103,6 +105,13 @@ body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; 
     color: var(--color-soleil); -webkit-text-stroke: 3px var(--color-encre); paint-order: stroke fill;
     text-shadow: 2px 2px 0 #2A1548, 4px 4px 0 #2A1548, 6px 6px 0 #2A1548, 8px 8px 0 #140A22;
   }
+  /* Sport du jour : la carte de l'uppercut, et ses huit activités. */
+  .sport { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 3px solid var(--color-encre); border-radius: 18px; background: linear-gradient(160deg, #1E3A6B, #2A1548 70%); box-shadow: 0 6px 0 var(--color-encre); }
+  .sport-done { background: var(--color-cyan); color: var(--color-encre); }
+  .sport-disc { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border: 3px solid var(--color-encre); border-radius: 999px; background: var(--color-cyan); color: var(--color-encre); }
+  .sport-done .sport-disc { background: var(--color-creme); }
+  .sport-kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 68px; border: 2px solid var(--color-prune); border-radius: 14px; background: var(--color-encre); color: var(--color-creme); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .sport-kind.is-picked { background: var(--color-cyan); color: var(--color-encre); }
   .stroke-text { -webkit-text-stroke: 2px var(--color-encre); paint-order: stroke fill; }
 }
 

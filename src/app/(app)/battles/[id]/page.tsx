@@ -9,12 +9,14 @@ import {
 import { beltHeld, roundPairings } from '@/lib/engine/battle';
 import { FLAME_DECOR, ringFlame } from '@/lib/engine/flame';
 import { trendLabel } from '@/lib/engine/recap';
-import { BOSS_ID } from '@/lib/engine/rules';
+import { BOSS_ID, RULES } from '@/lib/engine/rules';
 import { formatEuros, settleStakes } from '@/lib/engine/stakes';
 import { rewardsFor } from '@/lib/career';
 import { distinctPair } from '@/lib/fighter/bd';
 import { fighterStyle } from '@/lib/look';
 import { personalSeries } from '@/lib/progress';
+import { offStatus } from '@/lib/serie';
+import { sportToday } from '@/lib/sport-log';
 import { canStartTonight, START_MAX_DAYS } from '@/lib/start-date';
 import { TAUNTS } from '@/lib/taunts';
 import { addDays, dayDiff, now, prettyDate, zonedInstant } from '@/lib/time';
@@ -22,6 +24,7 @@ import { armSuper, leaveBattle, nudge, rematch } from '@/app/actions/battle';
 import { Fighter } from '@/components/Fighter';
 import { Countdown } from '@/components/Countdown';
 import { InviteBox } from '@/components/InviteBox';
+import { SportBox } from '@/components/SportBox';
 import { StartDateBox } from '@/components/StartDateBox';
 import { TauntBox } from '@/components/TauntBox';
 import { WeightChart } from '@/components/WeightChart';
@@ -63,6 +66,8 @@ export default async function RingPage({ params, searchParams }: { params: Promi
   const me = state.players[user.id];
   const preview = inBattle ? previewFor(bundle, user.id, today) : null;
   const yesterday = inBattle ? previewFor(bundle, user.id, addDays(today, -1)) : null;
+  const off = offStatus(preview, yesterday?.combo ?? 0);
+  const sport = await sportToday(user, at);
   const { armed: superArmed, ready: superReady } = superState(bundle, user.id, at);
   const trendOf = (uid: string) => state.players[uid]?.trend ?? bundle.weighIns.filter((w) => w.userId === uid).at(-1)?.weight ?? null;
   // Récompenses portées par les combattants : gants dorés (série de 21 jours), ceinture de champion
@@ -208,11 +213,16 @@ export default async function RingPage({ params, searchParams }: { params: Promi
               {weighedToday(user.id) ? (
                 preview ? (
                   <p className="text-[15px]">
-                    {preview.attack.weighed ? <>Chargé : <b className="text-soleil">{fmt(preview.attack.total, 0)} PV</b> (jab {preview.attack.jab}{preview.attack.crochet ? `, crochet ${fmt(preview.attack.crochet, 0)}` : ', crochet bloqué'}{preview.attack.super ? ', super 15' : ''}).</> : 'Pesée après l’heure du combat : pas de coup ce soir, mais ta série continue.'}
+                    {preview.attack.weighed ? <>Chargé : <b className="text-soleil">{fmt(preview.attack.total, 0)} PV</b> (jab {preview.attack.jab}{preview.attack.crochet ? `, crochet ${fmt(preview.attack.crochet, 0)}` : ', crochet bloqué'}{preview.attack.sport ? `, sport ${fmt(preview.attack.sport, 0)}` : ''}{preview.attack.super ? ', super 15' : ''}).</>
+                      : preview.attack.off ? 'Pesée après l’heure du combat : ton jab est parti tout seul, et ta série continue.'
+                      : 'Pesée après l’heure du combat : pas de coup ce soir, mais ta série continue.'}
                   </p>
                 ) : <p className="text-[15px]">Pesée enregistrée : elle sert à fixer ton poids de départ.</p>
               ) : (
-                <Link href="/pesee" className="btn btn-soleil w-full">JE ME PÈSE</Link>
+                <>
+                  <Link href="/pesee" className="btn btn-soleil w-full">JE ME PÈSE</Link>
+                  {off && fightAtToday ? <p className={`text-[14px] leading-snug ${off.tone === 'alerte' ? 'text-orange' : 'text-lilas'}`}><b className="text-creme">{off.title}.</b> {off.text}</p> : null}
+                </>
               )}
               {inBattle ? (
                 <div className="flex items-center justify-between gap-3">
@@ -238,6 +248,7 @@ export default async function RingPage({ params, searchParams }: { params: Promi
               ) : null}
             </section>
           ) : finale}
+          {status !== 'finished' ? <SportBox done={sport.row?.kind ?? null} canCancel={sport.canCancel} counts={sport.counts} damage={RULES.SPORT_DAMAGE} /> : null}
 
           {/* Les combattants aujourd'hui */}
           <section className="flex flex-col gap-2">

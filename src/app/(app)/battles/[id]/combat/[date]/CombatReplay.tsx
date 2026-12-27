@@ -22,14 +22,19 @@ const r = (n: number) => Math.max(0, Math.round(n));
 function hitOf(s: SideView): { text: string; sub?: string; sound: SoundName; color: string; big: boolean } {
   const a = s.attack;
   if (s.boss) return { text: 'BIDE!', sub: `${r(a.total)} PV`, sound: 'jab', color: '#B98BFF', big: false };
+  const sport = a.sport > 0 ? ' · dont sport' : '';
+  if (!a.weighed && a.off) return { text: 'JAB', sub: `${r(a.total)} PV · ${sport ? 'jour off + sport' : 'jour off'}`, sound: 'jab', color: '#FFF4E3', big: false };
+  if (!a.weighed && a.sport > 0) return { text: 'UPPERCUT', sub: `${r(a.total)} PV · sport`, sound: 'crochet', color: '#5CE1FF', big: false };
   if (!a.weighed) return { text: a.late ? 'TROP TARD' : 'ABSENT', sub: a.late ? 'pesée après la cloche' : 'pas de pesée', sound: 'bloque', color: '#CDB8F0', big: false };
-  if (a.super > 0) return { text: 'SUPER!', sub: `${r(a.total)} PV`, sound: 'superCoup', color: '#2BFFB0', big: true };
-  if (a.crochet > 0) return { text: 'CROCHET', sub: `${r(a.total)} PV`, sound: 'crochet', color: '#FFD23D', big: true };
-  return { text: 'JAB', sub: `${r(a.total)} PV${a.blocked ? ' · crochet bloqué' : ''}`, sound: 'jab', color: '#FFF4E3', big: false };
+  if (a.super > 0) return { text: 'SUPER!', sub: `${r(a.total)} PV${sport}`, sound: 'superCoup', color: '#2BFFB0', big: true };
+  if (a.crochet > 0) return { text: 'CROCHET', sub: `${r(a.total)} PV${sport}`, sound: 'crochet', color: '#FFD23D', big: true };
+  return { text: 'JAB', sub: `${r(a.total)} PV${sport || (a.blocked ? ' · crochet bloqué' : '')}`, sound: 'jab', color: '#FFF4E3', big: false };
 }
 /** Bandeau du ring quand un camp agit. */
 function labelOf(s: SideView): string {
   if (s.boss) return 'LE BIDE FRAPPE';
+  if (!s.attack.weighed && s.attack.off) return `JAB AUTO DE ${s.name.toUpperCase()} · JOUR OFF`;
+  if (!s.attack.weighed && s.attack.sport > 0) return `UPPERCUT DE ${s.name.toUpperCase()} · SPORT`;
   if (!s.attack.weighed) return `${s.name.toUpperCase()} ${s.attack.late ? 'EN RETARD' : 'A SÉCHÉ'}`;
   return `${hitOf(s).text.replace('!', '')} DE ${s.name.toUpperCase()}${s.attack.combo > 1 ? ` · COMBO ×${s.attack.combo}` : ''}`;
 }

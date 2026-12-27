@@ -125,6 +125,19 @@ const T = {
   roundWinKo: {
     bon: ['Fin du round ! {W} l’emporte aux K.O., {A} à {B}.', 'La cloche sonne : round pour {W}, {A} K.O. à {B} !'],
     trash: ['Fin du round : {W} repart avec, {A} K.O. à {B}. {L} repart avec ses regrets.', 'Cloche ! {W} empoche le round aux K.O., {A} à {B}.']
+  },
+  // Jour off (combats à partir de RULES.OFF_FROM) et séance de sport : familles ajoutées, elles aussi.
+  off: {
+    bon: ['Jour off pour {X} : le jab part tout seul, {N}. Rien de perdu.', '{X} souffle ce soir, son jab fait le travail : {N}.', 'Pas de pesée pour {X}, pas de drame : un jab automatique, {N}.'],
+    trash: ['{X} a pris sa soirée. Son jab, lui, a pointé à l’heure : {N}.', 'Même sans le patron, le jab de {X} tombe : {N}.', '{X} frappe en pilote automatique : {N}. Le crochet est en congé.']
+  },
+  sport: {
+    bon: ['{X} a fait sa séance de sport : uppercut en prime, {N} !', 'Et voilà l’uppercut du sport pour {X} : {N} !', 'Une séance au compteur pour {X} : {N} d’uppercut, bien joué !'],
+    trash: ['{X} a fait du sport, et ça se paie cash : uppercut, {N} !', 'Uppercut de {X}, {N}. Ça, c’est la séance du jour.', '{X} sort de l’entraînement et distribue : {N} d’uppercut !']
+  },
+  sportOnly: {
+    bon: ['Pas de pesée à l’heure pour {X}, mais une séance de sport : uppercut, {N} !', '{X} répond par le sport : uppercut, {N} !'],
+    trash: ['{X} esquive la balance, pas l’entraînement : uppercut, {N} !', 'Pas de pesée à l’heure, mais du sport : {X} place son uppercut, {N}.']
   }
 } as const;
 
@@ -138,6 +151,15 @@ function sideLines(side: string, att: SideAttack, name: string, tone: Tone, seed
   if (side === BOSS_ID) return [line('boss', tone, seed, { N: pv(att.total) })];
   const members = Object.values(att.members);
   if (!members.some((m) => m.weighed)) {
+    // Jour off d'abord : c'est ce qui a été annoncé le soir même, une pesée tardive ne change pas le texte.
+    if (members.some((m) => m.off)) {
+      return [
+        line('off', tone, seed + 'off', { X: name, N: pv(att.jab) }),
+        ...(att.sport > 0 ? [line('sport', tone, seed + 'spo', { X: name, N: pv(att.sport) })] : []),
+        ...(att.teamBonus > 0 ? [line('team', tone, seed + 'team', { X: name })] : [])
+      ];
+    }
+    if (att.sport > 0) return [line('sportOnly', tone, seed + 'spo', { X: name, N: pv(att.sport) })];
     const kind = members.some((m) => m.late) ? 'late' : members.some((m) => m.gardeUsed) ? 'garde' : 'absent';
     return [line(kind, tone, seed + 'abs', { X: name })];
   }
@@ -148,6 +170,7 @@ function sideLines(side: string, att: SideAttack, name: string, tone: Tone, seed
   } else {
     out.push(line('jab', tone, seed + 'jab', { X: name, N: pv(att.jab) }));
   }
+  if (att.sport > 0) out.push(line('sport', tone, seed + 'spo', { X: name, N: pv(att.sport) }));
   if (att.super > 0) out.push(line('super', tone, seed + 'sup', { X: name, S: superName || 'Le Super Coup' }));
   if (att.teamBonus > 0) out.push(line('team', tone, seed + 'team', { X: name }));
   const streak = Math.max(0, ...members.filter((m) => m.weighed).map((m) => m.combo));

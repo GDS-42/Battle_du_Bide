@@ -19,6 +19,12 @@ export interface EngineSuper {
   date: string;
 }
 
+/** Séance de sport : `date` est le soir où elle compte (la veille au soir après la cloche → le lendemain). */
+export interface EngineSport {
+  userId: string;
+  date: string;
+}
+
 export interface EngineBattle {
   format: Format;
   /** Jour du premier combat (n'importe quel jour de la semaine) ; un round dure 7 jours à partir de là. */
@@ -32,6 +38,7 @@ export interface EngineInput {
   battle: EngineBattle;
   weighIns: EngineWeighIn[];
   supers: EngineSuper[];
+  sports?: EngineSport[];
 }
 
 /** Ce qu'un joueur charge comme coup un soir donné. */
@@ -48,7 +55,11 @@ export interface PlayerAttack {
   /** Baisse de tendance qui a provoqué le crochet, en % du poids de départ. */
   crochetPct: number;
   super: number;
+  /** PV apportés par le sport du jour (l'uppercut). Il porte même sans pesée. */
+  sport: number;
   total: number;
+  /** Pas pesé à temps, mais c'est un jour off : le jab part tout seul et la série est en pause. */
+  off: boolean;
   /** Pesé, mais la tendance n'a pas battu le plus bas du round. */
   blocked: boolean;
   gardeUsed: boolean;
@@ -61,6 +72,8 @@ export interface PlayerDay {
   combo: number;
   garde: number;
   gauge: number;
+  /** Jours sans pesée d'affilée, celui-ci compris (0 si pesé, ou avant toute pesée). */
+  missed: number;
   attack: PlayerAttack;
 }
 
@@ -69,6 +82,7 @@ export interface SideAttack {
   jab: number;
   crochet: number;
   super: number;
+  sport: number;
   teamBonus: number;
   members: Record<string, PlayerAttack>;
 }

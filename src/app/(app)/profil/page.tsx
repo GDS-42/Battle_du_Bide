@@ -22,7 +22,7 @@ import { SettingsForm } from './SettingsForm';
 export const metadata: Metadata = { title: 'Profil' };
 
 const PERIODS = [['30', '30 jours'], ['90', '90 jours'], ['tout', 'Tout']] as const;
-const BADGE_GROUPS = [['regularite', 'Régularité'], ['progression', 'Progression'], ['combat', 'Combat']] as const;
+const BADGE_GROUPS = [['regularite', 'Régularité'], ['progression', 'Progression'], ['sport', 'Sport'], ['combat', 'Combat']] as const;
 const fmtShort = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
 export default async function ProfilPage({ searchParams }: { searchParams: Promise<{ erreur?: string; periode?: string }> }) {

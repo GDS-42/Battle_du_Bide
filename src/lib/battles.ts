@@ -2,7 +2,7 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
 import { db } from './db';
-import { battleMembers, battles, feed, reactions, supers, users, weighIns, type Battle, type User } from './db/schema';
+import { battleMembers, battles, feed, reactions, sports, supers, users, weighIns, type Battle, type Sport, type User } from './db/schema';
 import { battleEndDate, buildSides, playerDayPreview, simulateBattle } from './engine/battle';
 import { roundRecap, type RoundRecap } from './engine/recap';
 import { BOSS_ID, BOSS_NAME } from './engine/rules';
@@ -57,6 +57,7 @@ export interface Bundle {
   members: MemberRow[];
   weighIns: (typeof weighIns.$inferSelect)[];
   supers: (typeof supers.$inferSelect)[];
+  sports: Sport[];
 }
 
 /**
@@ -102,12 +103,22 @@ export async function loadBundle(battleId: string): Promise<Bundle | null> {
     ? await db.select().from(weighIns).where(and(inArray(weighIns.userId, ids), gte(weighIns.date, addDays(battle.startDate, -21)))).orderBy(asc(weighIns.date))
     : [];
   const sp = await db.select().from(supers).where(eq(supers.battleId, battleId));
-  return { battle, members, weighIns: wi, supers: sp };
+  // Une séance déclarée la veille au soir, après la cloche, compte au premier combat : d'où le jour de marge.
+  const st = ids.length
+    ? await db.select().from(sports).where(and(inArray(sports.userId, ids), gte(sports.date, addDays(battle.startDate, -1))))
+    : [];
+  return { battle, members, weighIns: wi, supers: sp, sports: st };
+}
+
+/** Une action faite à cet instant est-elle arrivée après la cloche du combat de `date` ? */
+export function afterBell(b: Pick<Battle, 'fightTime' | 'timezone'>, date: string, at: Date): boolean {
+  return at.getTime() >= zonedInstant(date, b.fightTime, b.timezone).getTime();
 }
 
 /**
  * Entrée du moteur. Une pesée faite après l'heure du combat est marquée « tardive » : elle ne donne
  * pas de coup ce soir-là (le combat déjà révélé ne change pas), mais compte pour la série et la tendance.
+ * Une séance de sport déclarée après la cloche compte, elle, au combat du lendemain : elle n'est jamais perdue.
  */
 export function engineInput(bundle: Bundle): EngineInput {
   const b = bundle.battle;
@@ -116,9 +127,10 @@ export function engineInput(bundle: Bundle): EngineInput {
     battle: { format: b.format, startDate: b.startDate, rounds: b.rounds, members: bundle.members.map((m) => ({ userId: m.userId, team: m.team })) },
     weighIns: bundle.weighIns.map((w) => ({
       userId: w.userId, date: w.date, weight: w.weight,
-      late: w.date >= b.startDate && w.date <= end && w.createdAt.getTime() >= zonedInstant(w.date, b.fightTime, b.timezone).getTime()
+      late: w.date >= b.startDate && w.date <= end && afterBell(b, w.date, w.createdAt)
     })),
-    supers: bundle.supers.map((s) => ({ userId: s.userId, date: s.date }))
+    supers: bundle.supers.map((s) => ({ userId: s.userId, date: s.date })),
+    sports: bundle.sports.map((s) => ({ userId: s.userId, date: afterBell(b, s.date, s.createdAt) ? addDays(s.date, 1) : s.date }))
   };
 }
 

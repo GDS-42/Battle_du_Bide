@@ -34,6 +34,10 @@ export async function liveBattles(userId: string) {
  * et jamais après l'heure d'un combat du jour (sinon le résultat déjà révélé changerait).
  */
 export async function recordWeighIn(user: User, input: { weight: number; comment: string | null; photo: File | null }): Promise<WeighResult> {
+  // La photo d'abord : refusée, elle ne doit pas laisser une pesée enregistrée derrière un message d'erreur.
+  if (input.photo && input.photo.size > 0 && (!/^image\/(jpeg|png|webp|heic|heif)$/.test(input.photo.type) || input.photo.size > 6 * 1024 * 1024)) {
+    return { ok: false, error: 'Photo refusée : JPEG, PNG ou WebP de 6 Mo maximum.' };
+  }
   const at = now();
   const date = localDate(at, user.timezone);
   const live = await liveBattles(user.id);
@@ -59,9 +63,6 @@ export async function recordWeighIn(user: User, input: { weight: number; comment
   }
 
   if (input.photo && input.photo.size > 0) {
-    if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(input.photo.type) || input.photo.size > 6 * 1024 * 1024) {
-      return { ok: false, error: 'Photo refusée : JPEG, PNG ou WebP de 6 Mo maximum.' };
-    }
     await mkdir(UPLOAD_DIR, { recursive: true });
     const ext = input.photo.type.split('/')[1].replace('jpeg', 'jpg');
     const file = `${row.id}.${ext}`;

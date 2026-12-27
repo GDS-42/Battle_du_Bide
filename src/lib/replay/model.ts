@@ -8,7 +8,7 @@ export interface SideView {
   sub: string;
   boss: boolean;
   fighters: { key: string; cfg: FighterRender }[];
-  attack: { total: number; jab: number; crochet: number; super: number; teamBonus: number; weighed: boolean; late: boolean; blocked: boolean; garde: boolean; combo: number };
+  attack: { total: number; jab: number; crochet: number; super: number; teamBonus: number; /** Uppercut du sport, en PV. */ sport: number; /** Jour off : le jab est parti tout seul. */ off: boolean; weighed: boolean; late: boolean; blocked: boolean; garde: boolean; combo: number };
   /** Nom du coup spécial du camp (annoncé pendant le super). */
   move?: string | null;
 }
@@ -33,20 +33,21 @@ export interface Scene {
   lines: { intro: string | null; a: string[]; b: string[]; end: string | null };
 }
 
-export type BlowKind = 'bide' | 'absent' | 'super' | 'crochet' | 'bloque' | 'jab';
+export type BlowKind = 'bide' | 'absent' | 'auto' | 'uppercut' | 'super' | 'crochet' | 'bloque' | 'jab';
 
 /** Le coup d'un camp ce soir-là. Même ordre de priorité que l'étiquette affichée par le replay. */
 export function blowOf(s: SideView): BlowKind {
   const a = s.attack;
   if (s.boss) return 'bide';
-  if (!a.weighed) return 'absent';
+  if (!a.weighed) return a.off ? 'auto' : a.sport > 0 ? 'uppercut' : 'absent';
   if (a.super > 0) return 'super';
   if (a.crochet > 0) return 'crochet';
   if (a.blocked) return 'bloque';
   return 'jab';
 }
 
-interface Blow { by: 'a' | 'b'; blow: BlowKind; dmg: number; late: boolean; move: string | null }
+/** `sport` : PV de l'uppercut du sport, porté juste avant le coup (0 sans séance, ou quand il est lui-même le coup du soir). `dmg` l'inclut. */
+interface Blow { by: 'a' | 'b'; blow: BlowKind; dmg: number; sport: number; late: boolean; move: string | null }
 export type Beat =
   | { kind: 'intro' }
   | ({ kind: 'blow' } & Blow)
@@ -54,7 +55,10 @@ export type Beat =
   | ({ kind: 'ko' } & Blow)
   | { kind: 'doubleKo' };
 
-const blow = (s: SideView, by: 'a' | 'b'): Blow => ({ by, blow: blowOf(s), dmg: Math.max(0, Math.round(s.attack.total)), late: s.attack.late, move: s.move ?? null });
+const blow = (s: SideView, by: 'a' | 'b'): Blow => {
+  const kind = blowOf(s), dmg = Math.max(0, Math.round(s.attack.total));
+  return { by, blow: kind, dmg, sport: kind === 'uppercut' ? 0 : Math.min(dmg, Math.round(s.attack.sport)), late: s.attack.late, move: s.move ?? null };
+};
 
 /**
  * Suite de séquences d'un combat. Sans K.O. : A frappe, puis B. Avec K.O. : le futur vaincu frappe d'abord, puis

@@ -116,7 +116,8 @@ function toScene(bundle: Bundle, p: PairingDay, date: string, i: number, trendAt
         ? [{ key: 'boss', cfg: bossFighter({ flip, w: 150 }, style) }]
         : ms.slice(0, 2).map((m, j) => ({ key: m.userId, cfg: fighterFor(m.user, trendAt(m.userId), { flip, w: j ? 112 : 150 }, rewards.get(m.userId), style) })),
       attack: {
-        total: att.total, jab: att.jab, crochet: att.crochet, super: att.super, teamBonus: att.teamBonus,
+        total: att.total, jab: att.jab, crochet: att.crochet, super: att.super, sport: att.sport, teamBonus: att.teamBonus,
+        off: players.some((m) => m.off),
         weighed: sid === BOSS_ID || players.some((m) => m.weighed),
         late: players.some((m) => m.late),
         blocked: players.length > 0 && players.every((m) => !m.weighed || m.blocked) && att.crochet === 0,

@@ -54,7 +54,7 @@ Chaque mécanique s'appuie sur un résultat de recherche. Le détail par étude 
 | **Perdre motive plus que gagner** | Une somme avancée, qu'on perd à chaque jour manqué : objectif tenu 45 % des jours, contre 30 % sans récompense. La même somme présentée comme un gain ne fait pas mieux que rien (Patel, 2016). | Une **barre de vie à défendre**. |
 | **Chaque round est un nouveau départ** | Effet « nouveau départ » (Dai, Milkman & Riis, 2014). | Rounds de 7 jours, vie remise à fond au début de chaque round. L'organisateur peut faire démarrer la battle un lundi pour en profiter à plein. |
 | **Une habitude met environ 66 jours à se former** | C'est une médiane, de 18 à 254 jours selon les personnes. Rater un jour ne la casse pas (Lally, 2010). | Battle de **8 semaines** par défaut. |
-| **Une série cassée fait décrocher** | La réparer limite ce décrochage (Silverman & Barasch, 2023). | Les **gardes** sauvent la série. |
+| **Une série cassée fait décrocher** | La réparer limite ce décrochage (Silverman & Barasch, 2023). | Deux **jours off** d'affilée ne coûtent rien, puis les **gardes** prennent le relais. |
 | **La nouveauté s'use en 4 à 6 semaines** | Pokémon Go (Howe, 2016) ; méta-analyse Mazeas, 2022. | Des rebondissements : rounds, KO, transformations, ceinture, revanche. |
 | **L'effet s'arrête avec le jeu** | Le poids revient après la fin des incitations (Volpp, 2008 ; John, 2011). | La **ceinture se défend** après la battle. |
 | **Cagnotte partagée entre ceux qui réussissent** | −4,8 kg, contre −1,7 kg avec une récompense individuelle (Kullgren, 2013). | Mode de cagnotte « objectif commun ». |
@@ -74,7 +74,7 @@ Chaque mécanique s'appuie sur un résultat de recherche. Le détail par étude 
 - **Échauffement.** Entre la création et le premier combat, les joueurs rejoignent la battle, créent leur combattant et font leurs premières pesées. Ces pesées servent à fixer le poids de départ. Si la battle démarre le jour même, la première pesée sert de poids de départ.
 - **Pas de combat sans adversaire.** Si, à l'heure du premier combat, un seul camp est inscrit, le départ est reporté au soir suivant, et ainsi de suite jusqu'à l'arrivée d'un rival.
 - **Inscriptions.** Elles ferment au premier combat : un combat joué n'est jamais réécrit par un nouvel arrivant.
-- **Pesée après l'heure du combat.** Elle ne donne pas de coup ce soir-là, mais elle conserve la série, remplit la jauge et met la tendance à jour. Le crochet attend la prochaine pesée à l'heure.
+- **Pesée après l'heure du combat.** Elle ne change pas le combat déjà joué, mais elle conserve la série, remplit la jauge et met la tendance à jour. Le crochet attend la prochaine pesée à l'heure.
 - **Heure du combat.** 21 h par défaut, réglable par battle à la création.
 - **Vainqueur de la battle.** Celui qui a gagné le plus de rounds. En cas d'égalité, celui qui a infligé le plus de dégâts au total.
 
@@ -121,20 +121,24 @@ Chaque mécanique s'appuie sur un résultat de recherche. Le détail par étude 
 
 | Coup | Déclencheur | Dégâts infligés à l'adversaire |
 |---|---|---|
-| 👊 **Jab** (coup de base) | Tu t'es pesé avant l'heure du combat. | **4 PV**, ou 5 PV avec un combo de 7 jours ou plus, ou 6 PV à partir de 21 jours. |
+| 👊 **Jab** (coup de base) | Tu t'es pesé avant l'heure du combat, ou tu es en **jour off** (deux jours d'affilée au maximum). | **4 PV**, ou 5 PV avec un combo de 7 jours ou plus, ou 6 PV à partir de 21 jours. |
 | 💥 **Crochet** (coup puissant) | Ta tendance atteint **un nouveau plus bas du round**. | **5 PV par 0,1 %** de baisse, en % de ton poids de départ. **Sans plafond.** |
+| 🏃 **Uppercut** (sport du jour) | Tu as déclaré une séance de sport, d'au moins 20 minutes. Une par jour. | **+3 PV**, que tu te sois pesé ou non. |
 | ⚡ **Super** | Ta jauge est pleine et tu as choisi de la déclencher ce soir. | **+15 PV**, avec une animation spéciale et ton coup spécial nommé. |
 
 - **Le crochet est calculé par rapport au plus bas du round.** Au début de chaque round, la référence est ta tendance du premier jour du round. Tu ne frappes en crochet que lorsque tu descends sous ton meilleur niveau de la semaine. On ne gagne donc rien à faire du yo-yo, et une semaine ratée n'handicape pas la suivante : nouveau départ.
 - **Tout est en % du poids de départ**, pour que la comparaison reste équitable entre gabarits. Perdre 0,7 kg en partant de 98 kg (0,71 %) frappe aussi fort que perdre 0,45 kg en partant de 64 kg (0,70 %).
 
-### 5.2 Combo, super et garde
+- **Le sport reste un petit plus.** Trois PV, c'est moins qu'un jab : bouger se voit et se fête, mais ne remplace ni la pesée ni la tendance. Une seule séance compte par jour, pour ne pas pousser à en faire trop. C'est déclaratif, comme la pesée. Déclarée après la cloche, la séance frappe au combat du lendemain : elle n'est jamais perdue.
+
+### 5.2 Combo, super, jour off et garde
 
 | Mécanique | Règle |
 |---|---|
-| 🔥 **Combo** | Nombre de jours de pesée consécutifs, affiché en permanence (« Combo ×12 »). À 7 jours, le jab passe à 5 PV ; à 21 jours, à 6 PV. |
+| 🔥 **Combo** | Nombre de jours de pesée d'affilée (les jours off le mettent en pause), affiché en permanence (« Combo ×12 »). À 7 jours, le jab passe à 5 PV ; à 21 jours, à 6 PV. |
 | ⚡ **Jauge de super** | 1 cran par jour de pesée, **7 crans**. Pleine, elle se déclenche **quand le joueur le décide**, un soir avant 21 h, ce qui laisse un petit choix tactique. Elle se conserve d'un round à l'autre, avec un seul super en réserve au maximum. |
-| 🛡 **Garde** (joker) | 1 garde gagnée tous les 7 jours de combo, 2 au maximum. Un jour sans pesée, elle s'utilise automatiquement : **le combo est sauvé**, mais il n'y a pas d'attaque ce jour-là. |
+| 🏖 **Jour off** | **Deux jours d'affilée sans pesée, au maximum, ne coûtent rien** : le jab part tout seul, le combo, la jauge et les gardes ne bougent pas, et la flamme du ring est en pause. À la pesée suivante, la tendance rattrape les jours manqués, donc le crochet aussi. |
+| 🛡 **Garde** (joker) | 1 garde gagnée tous les 7 jours de combo, 2 au maximum. À partir du **troisième jour** sans pesée, elle s'utilise automatiquement : **le combo est sauvé**, mais il n'y a pas d'attaque ce jour-là. |
 
 ### 5.3 Ce qui se passe quand…
 
@@ -142,12 +146,16 @@ Chaque mécanique s'appuie sur un résultat de recherche. Le détail par étude 
 |---|---|
 | **Tu t'es pesé et ta tendance a baissé sous le plus bas du round** | Jab + crochet. |
 | **Tu t'es pesé mais ta tendance stagne ou remonte** | Jab seul. Ton crochet est **bloqué** : aucune sanction pour une fluctuation. |
-| **Tu ne t'es pas pesé** | Aucune attaque ce soir. Le combo est sauvé si tu as une garde, sinon il retombe à zéro. |
+| **Tu ne t'es pas pesé, un ou deux jours d'affilée** | Jour off : ton jab part tout seul. Rien d'autre ne bouge. |
+| **Tu ne t'es pas pesé depuis trois jours ou plus** | Plus de jab. Le combo est sauvé si tu as une garde, sinon il retombe à zéro. |
+| **Tu as fait du sport** | +3 PV, en plus du reste, même sans pesée. |
 | **Un combattant tombe à 0 PV avant la fin du round** | **KO** : le vainqueur marque **un K.O.**, avec une animation de KO et un badge. **Dès le lendemain soir, les deux repartent à 100 PV** et le combat reprend : il n'y a jamais de soir sans combat. Le crochet garde sa référence, le plus bas du round. |
 | **Double KO le même soir** | Le K.O. va à celui à qui il reste le plus de PV ; sinon à celui qui a frappé le plus fort ce soir-là ; sinon à personne. |
 | **Fin du round (7ᵉ soir, 21 h)** | Le round va à celui qui a marqué **le plus de K.O.** ; à égalité, à celui qui a **le plus de PV** ; puis à celui qui s'est pesé le plus de jours. |
 
 > **Pourquoi on se relève.** À l'origine, un K.O. arrêtait le round : les deux joueurs n'avaient plus de combat jusqu'à la semaine suivante, parfois cinq soirs de suite. Or le combat du soir est le cœur du jeu, et celui qui vient de tomber est celui qu'il faut le moins laisser sans rien. Depuis le 17 novembre 2026, le duel reprend donc le lendemain. Les soirées jouées avant cette date gardent l'ancien calcul.
+
+> **Pourquoi des jours off.** Un week-end chargé, un voyage, une balance oubliée : sauter une pesée coûtait un coup, une garde, parfois toute la série, et en prime un retard de tendance qui bloquait le crochet au retour. De quoi décrocher pour de bon. Or manquer une occasion n'empêche pas une habitude de s'installer (Lally et al., 2010). Depuis le 29 décembre 2026, un ou deux jours sautés ne pénalisent plus. Se peser reste plus payant : seule une pesée remplit la jauge, fait monter le combo et peut donner un crochet.
 
 ### 5.4 Exemple chiffré : round 3 d'un duel
 
@@ -205,7 +213,7 @@ tendance_du_jour = tendance_d_hier + α × (pesée_du_jour − tendance_d_hier)
 - **Une mauvaise pesée fait peu de dégâts au moral** : +0,8 kg sur la balance ne fait monter la tendance que de 160 g. L'app le dit.
 - **Les excès d'un soir ne paient pas** : se déshydrater pour une pesée ne déplace presque pas la tendance.
 - **Le pic du lundi n'est jamais pénalisé** : une tendance qui monte bloque seulement le crochet.
-- **Pesée manquée** : la tendance reste inchangée ce jour-là et reprend à la pesée suivante.
+- **Pesée manquée** : la tendance reste inchangée ce jour-là. À la pesée suivante, elle rattrape les jours sautés (deux au maximum), comme si le poids avait suivi une ligne droite entre les deux pesées : sauter un jour ne crée donc pas de retard.
 
 ---
 
@@ -252,9 +260,9 @@ tendance_du_jour = tendance_d_hier + α × (pesée_du_jour − tendance_d_hier)
 
 ### 8.3 Ce qui s'ajoute au fil des battles
 
-- **Gants dorés** : à 21 jours de pesée d'affilée, les gants du combattant deviennent dorés (avec le look « BD » : une médaille dorée portée par le combattant). Ils le restent tant que la série tient : les perdre fait plus mal que ne pas les avoir.
+- **Gants dorés** : à 21 jours de série (jours off en pause), les gants du combattant deviennent dorés (avec le look « BD » : une médaille dorée portée par le combattant). Ils le restent tant que la série tient : les perdre fait plus mal que ne pas les avoir.
 - **Ceinture de champion** : le vainqueur de sa dernière battle terminée la porte à la taille, visible de ses rivaux, tant que la défense tient (en solo).
-- **Badges** : 18 badges calculés à partir des pesées et des battles, jamais stockés. Régularité (première pesée, séries de 7, 21 et 50 jours), progression (premier kilo, −2 %, −5 %, −10 %, un palier d'IMC franchi, deux paliers), combat (premier crochet, super, round gagné, cinq rounds, K.O., vainqueur du Bide, remontée, ceinture). Un joueur qui stagne en poids gagne quand même par sa régularité. Les deux badges de palier ne sont montrés qu'à un joueur qui a ce palier devant lui : parti d'un IMC de 23 ou moins, il ne les voit pas.
+- **Badges** : 21 badges calculés à partir des pesées et des battles, jamais stockés. Régularité (première pesée, séries de 7, 21 et 50 jours), progression (premier kilo, −2 %, −5 %, −10 %, un palier d'IMC franchi, deux paliers), sport (1, 10 et 30 séances), combat (premier crochet, super, round gagné, cinq rounds, K.O., vainqueur du Bide, remontée, ceinture). Un joueur qui stagne en poids gagne quand même par sa régularité. Les deux badges de palier ne sont montrés qu'à un joueur qui a ce palier devant lui : parti d'un IMC de 23 ou moins, il ne les voit pas.
 - **Palmarès** dans le profil : pesées, série en cours et record, rounds gagnés, K.O. infligés, battles, ceintures. Un K.O. compte dès le soir où il tombe, même si le round continue ; le badge « K.O. ! » aussi.
 - **Exploits du round**, affichés dans le bilan : 7 pesées sur 7, victoire par K.O. (round gagné en marquant plus de K.O. que l'adversaire), Le Bide au tapis, remontée, super déclenché.
 - Plus tard : équipement à débloquer (short, bandeau…) et aura de combo.
@@ -312,8 +320,9 @@ Entre deux battles, tous les joueurs s'allient contre **« Le Bide »**, le boss
 | **Réactions sur le replay** | Emojis (🔥 💪 😱 😂 🥊) sur chaque combat du soir. |
 | **Provocations** | Message libre dans le fil du ring, avec quelques suggestions courtes adaptées au ton de la battle. |
 | **Commentaire de pesée** | Une ligne facultative : *« Raclette hier, soyez indulgents »*. |
+| **Sport du jour** | Une séance déclarée s'affiche dans le fil : *« Marc a fait du sport : vélo. »* Sans notification. |
 | **Coup de coude 👊** | Un rival ne s'est pas encore pesé ? Un tap lui envoie une notification. **Une fois par jour** et par personne. |
-| **Flamme du ring** | Série commune : nombre de jours consécutifs où **tous** les joueurs se sont pesés. À 7, 14 et 30 jours, le décor du ring s'améliore : braseros allumés, puis fanions et projecteurs, puis cordes d'or et feu d'artifice. Un seul absent remet le compteur à zéro, mais **un décor gagné reste acquis**. Une pesée tardive entretient la flamme ; une garde non, car elle ne sauve que la série du joueur. |
+| **Flamme du ring** | Série commune : nombre de jours consécutifs où **tous** les joueurs se sont pesés. À 7, 14 et 30 jours, le décor du ring s'améliore : braseros allumés, puis fanions et projecteurs, puis cordes d'or et feu d'artifice. Un absent en jour off la met en pause ; un vrai absent (trois jours sans pesée) remet le compteur à zéro, mais **un décor gagné reste acquis**. Une pesée tardive entretient la flamme ; une garde non, car elle ne sauve que la série du joueur. |
 | **Mode pudique** (par défaut) | Les autres voient des **%**, des PV et la silhouette, **jamais les kilos**. Le mode **transparent**, où les kilos sont visibles, s'active par battle. |
 
 ### Le ton
@@ -331,7 +340,7 @@ Entre deux battles, tous les joueurs s'allient contre **« Le Bide »**, le boss
 | Moment | Exemple |
 |---|---|
 | **Pesée du matin** : à l'heure de pesée choisie, si le joueur ne s'est pas encore pesé | *« Julie s'est déjà pesée. À toi de charger ton coup ! »* |
-| **Série en danger** : dans l'heure qui précède le combat, si le joueur ne s'est pas pesé et que son combo atteint 3 jours | *« Ton combo ×12 saute si tu ne te pèses pas avant 21 h. »* |
+| **Série en jeu** : dans l'heure qui précède le combat, si le joueur ne s'est pas pesé et que son combo atteint 3 jours. Rien au premier jour off | Second jour off : *« Ce soir ton jab part encore tout seul. Demain, une pesée garde ton combo ×12. »* Ensuite : *« Une garde protège ton combo »*, ou *« Ton combo ×12 saute si tu ne te pèses pas avant 21 h. »* |
 | **Le combat est prêt** : à l'heure du combat, une fois par battle | *« Le combat de ce soir est prêt. Qui a frappé le plus fort ? »*, avec un message à part pour le dernier combat du round et pour la finale |
 | Événement : ton rival vient de se peser (adversaire du round ou coéquipier), une fois par jour et par battle | *« Julie a chargé son coup. À toi, avant 21 h ! »* |
 | Événement : coup de coude reçu | *« Julie te secoue : pèse-toi avant 21 h ! »* |
@@ -405,7 +414,7 @@ Lien d'invitation reçu sur Signal
 - Création du combattant, avec corpulence réelle et transformation progressive.
 - **Les trois formats** : duel, tournoi de 3 à 8 joueurs avec boss « Le Bide », équipes en 2 contre 2.
 - Pesée quotidienne, tendance lissée, retour immédiat.
-- Mécaniques de combat : jab, crochet, super, combo, garde, KO, rounds.
+- Mécaniques de combat : jab, crochet, uppercut du sport, super, combo, jours off, garde, KO, rounds.
 - **Combat du soir à heure fixe**, avec un replay **en ambiance arcade** : face-à-face, barres de vie, impacts, écran qui tremble, commentateur texte.
 - Fin de round, fin de battle, ceinture et défense de ceinture, revanche.
 - **Gage et cagnotte déclarative**, avec les deux modes.

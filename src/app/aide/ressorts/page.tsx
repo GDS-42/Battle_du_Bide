@@ -38,8 +38,8 @@ const LEVERS: Lever[] = [
     sources: [{ label: 'Gollwitzer & Sheeran, 2006', doi: '10.1016/S0065-2601(06)38002-1' }]
   },
   {
-    icon: 'fire', question: 'Pourquoi une garde qui sauve ta série ?',
-    answer: 'Parce qu’une habitude s’installe en la répétant, en deux mois environ, et qu’une série réparable tient mieux qu’une série qui casse au premier oubli.',
+    icon: 'fire', question: 'Pourquoi des jours off et des gardes ?',
+    answer: 'Parce qu’une habitude s’installe en la répétant, en deux mois environ, et que manquer une fois n’y change presque rien. Une série qui casse au premier oubli, elle, fait tout lâcher.',
     sources: [{ label: 'Lally et al., 2010', doi: '10.1002/ejsp.674' }, { label: 'Silverman & Barasch, 2023', doi: '10.1093/jcr/ucac029' }]
   },
   {
