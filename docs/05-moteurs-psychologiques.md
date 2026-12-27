@@ -92,7 +92,7 @@ Chaque famille de la partie 3 suit le même plan : **le mécanisme** (ce que dit
 **Dans le jeu.**
 
 - **La pesée du matin est l'action centrale** : dix secondes, une fois par jour, et tout le reste en découle.
-- **La courbe** montre les pesées et la tendance dès la première pesée, échauffement compris. Elle est visible par le joueur seul.
+- **La courbe** montre les pesées et la tendance dès la première pesée, échauffement compris. Elle est visible par le joueur seul. On la lit au doigt, jour par jour ; dans le profil elle dit aussi le rythme récent et convertit les kilos perdus en objets, sans jamais commenter le corps.
 - **L'IMC en clair et le prochain palier** l'accompagnent : le joueur lit où il en est, et ce qu'il lui reste jusqu'au palier suivant ([3.8](#38-compétence-et-équité)).
 - **Le suivi est consigné et en partie public** : tout le ring voit qui s'est pesé, et le combat du soir en donne le résultat. Ce sont les deux conditions qui renforcent l'effet chez Harkin et al.
 - **La tendance lissée** remplace la pesée brute. Le poids varie d'un jour à l'autre sans rapport avec la masse grasse : chez de jeunes hommes, environ un tiers des écarts d'un jour au lendemain atteignent 0,5 kg (Edholm, Adam & Best, 1974), et le poids suit un cycle hebdomadaire, plus haut après le week-end (Orsama et al., 2014). Juger un joueur sur la pesée du jour reviendrait à récompenser le bruit.

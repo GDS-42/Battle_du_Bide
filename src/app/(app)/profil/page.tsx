@@ -17,6 +17,8 @@ import { deleteAccount } from '@/app/actions/profile';
 import { Fighter } from '@/components/Fighter';
 import { Portrait } from '@/components/Portrait';
 import { WeightChart } from '@/components/WeightChart';
+import { lostAs, pace, stepAround, weekly, type Pace, type Week } from '@/lib/weight-story';
+import { shortDate } from '@/lib/weight-chart';
 import { BmiTarget, chartTarget, ProgressBar } from '@/components/BmiTarget';
 import { InstallCard } from '@/components/InstallPrompt';
 import { Icon, RingScene, Ribbon, SectionTitle, Sticker } from '@/components/ui';
@@ -24,7 +26,6 @@ import { SettingsForm } from './SettingsForm';
 
 export const metadata: Metadata = { title: 'Profil' };
 
-const PERIODS = [['30', '30 jours'], ['90', '90 jours'], ['tout', 'Tout']] as const;
 const BADGE_GROUPS = [['regularite', 'Régularité'], ['progression', 'Progression'], ['sport', 'Sport'], ['combat', 'Combat']] as const;
 const fmt = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtShort = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
@@ -33,19 +34,18 @@ const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 /** Entre guillemets, sans jamais laisser un « ! » ou un « » » seul à la ligne. */
 const quote = (t: string) => `«\u00a0${t.replace(/ (?=[!?;:])/g, '\u00a0')}\u00a0»`;
 
-export default async function ProfilPage({ searchParams }: { searchParams: Promise<{ erreur?: string; periode?: string }> }) {
-  const { erreur, periode } = await searchParams;
+export default async function ProfilPage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+  const { erreur } = await searchParams;
   const user = await requireFighter('/profil');
   const style = await fighterStyle();
   const at = now();
   // Palmarès, badges et courbe : calculés à partir des pesées et des battles, jamais stockés.
-  const { career: c, badges, personal: g } = await careerFor(user, at);
+  const { career: c, badges, personal: g, starts } = await careerFor(user, at);
   const reward = (await rewardsFor([user.id], at)).get(user.id);
-  const period = PERIODS.some(([k]) => k === periode) ? periode! : '30';
-  const range = period === 'tout' ? null : Number(period);
   const lost = g.firstWeight !== null && g.trend !== null ? g.firstWeight - g.trend : null;
   // IMC en clair et prochain palier : comme la courbe, visibles par le joueur seul.
   const view = bmiView(g.trend ?? g.last, g.firstWeight, user.heightCm);
+  const rhythm = pace(g.days), weeks = weekly(g.days), asObject = lost !== null ? lostAs(lost) : null;
   const subs = (await db.select({ id: pushSubscriptions.id }).from(pushSubscriptions).where(eq(pushSubscriptions.userId, user.id))).length;
 
   const cfg = fighterFor(user, g.trend ?? g.last, {}, reward, style);
@@ -125,25 +125,20 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
           {g.count ? (
             <div className="card flex flex-col gap-3 p-4">
               <div className="flex items-end justify-between gap-3">
-                <div>
-                  <div className={`font-sans text-[36px] font-black italic leading-none whitespace-nowrap ${lost !== null && lost >= 0.05 ? 'text-soleil' : 'text-creme'}`}>
+                <div className="min-w-0">
+                  <div className={`font-sans text-[36px] max-[359px]:text-[29px] font-black italic leading-none whitespace-nowrap ${lost !== null && lost >= 0.05 ? 'text-soleil' : 'text-creme'}`}>
                     {lost === null ? '—' : Math.abs(lost) < 0.05 ? 'stable' : <>{lost > 0 ? '−' : '+'}{fmt(Math.abs(lost))}<span className="text-[20px]"> kg</span></>}
                   </div>
                   <div className="mt-1 text-[13px] text-lilas">depuis le {prettyDate(g.first!, false)}</div>
                 </div>
-                <dl className="grid grid-cols-[auto_auto] gap-x-2.5 whitespace-nowrap text-[14px] leading-snug">
+                <dl className="grid shrink-0 grid-cols-[auto_auto] gap-x-2.5 whitespace-nowrap text-[14px] leading-snug max-[359px]:gap-x-1.5 max-[359px]:text-[13px]">
                   <dt className="text-lilas">Départ</dt><dd className="text-right font-bold">{fmt(g.firstWeight!)} kg</dd>
                   <dt className="text-lilas">Tendance</dt><dd className="text-right font-bold text-soleil">{g.trend !== null ? `${fmt(g.trend)} kg` : '—'}</dd>
                 </dl>
               </div>
-              <WeightChart days={g.days} range={range} target={chartTarget(view)} label="Courbe de toutes tes pesées" />
-              {g.days.length > 30 ? (
-                <nav className="flex flex-wrap gap-1.5" aria-label="Période affichée">
-                  {PERIODS.map(([k, l]) => (
-                    <Link key={k} href={`/profil?periode=${k}#courbe`} scroll={false} className="pill grid min-h-11 place-items-center" aria-current={period === k ? 'true' : undefined}>{l}</Link>
-                  ))}
-                </nav>
-              ) : null}
+              {asObject && !view?.low ? <p className="-mt-1 text-[14.5px] leading-snug">Soit le poids <b>{asObject}</b>.</p> : null}
+              <WeightChart days={g.days} periods marks={starts} target={chartTarget(view)} record={!view || !!view.step} label="Courbe de toutes tes pesées" />
+              {rhythm && !view?.low ? <Rythme p={rhythm} around={view?.step ? stepAround(rhythm, view.step.left, g.days[g.days.length - 1].date) : null} step={view?.step?.bmi ?? null} /> : null}
               <div className="border-t-2 border-prune pt-3">
                 {view ? <BmiTarget view={view} start={g.firstWeight} /> : (
                   <p className="text-[14px] leading-snug text-lilas">
@@ -151,6 +146,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
                   </p>
                 )}
               </div>
+              {weeks.length > 1 ? <Semaines weeks={weeks} /> : null}
             </div>
           ) : (
             <p className="card-line px-4 py-4 text-[14px] text-lilas">Ta courbe démarre à ta première pesée. <Link href="/pesee" className="font-bold text-soleil underline">Je me pèse</Link></p>
@@ -287,4 +283,48 @@ function Badge({ badge, tilt }: { badge: BadgeState; tilt: number }) {
 
 function Chevron() {
   return <Icon name="back" size={16} className="-rotate-90 text-lilas transition-transform group-open:rotate-90" />;
+}
+
+/** Le rythme récent, en une phrase : on le constate, on n'en fait jamais un reproche ni une promesse. */
+function Rythme({ p, around, step }: { p: Pace; around: string | null; step: number | null }) {
+  const n = <b className="whitespace-nowrap">{p.perWeek < 0 ? '−' : '+'}{fmt(Math.max(0.1, Math.abs(p.perWeek)))}&nbsp;kg par semaine</b>;
+  const when = `ces ${p.weeks} dernières semaines`;
+  return (
+    <div className="flex items-center gap-3">
+      <Sticker name="metronome" size={52} />
+      <p className="min-w-0 flex-1 text-[14.5px] leading-snug">
+        {p.kind === 'stable' ? <>Ta tendance <b>tient bon</b> {when}. Tenir, c'est déjà un combat.</>
+          : p.kind === 'hausse' ? <>{n} {when}. Ça monte, ça descend : une série de pesées, et la courbe repart.</>
+          : p.kind === 'rapide' ? <>{n} {when} : c'est rapide. Entre 0,5 et 1&nbsp;kg par semaine, ça tient mieux dans la durée.</>
+          : <>Ton rythme : {n} {when}.{around ? <> Si tu le gardes, le palier IMC&nbsp;{step} tombe vers <b className="whitespace-nowrap">{around}</b>.</> : null}</>}
+      </p>
+    </div>
+  );
+}
+
+/** Les chiffres de la courbe, semaine par semaine, pour qui préfère un tableau. */
+function Semaines({ weeks }: { weeks: Week[] }) {
+  return (
+    <details className="group border-t-2 border-prune">
+      <summary className="-mb-2 flex min-h-[50px] cursor-pointer list-none items-center gap-3 text-[15px] font-bold [&::-webkit-details-marker]:hidden"><span className="flex-1">Semaine par semaine</span><Chevron /></summary>
+      <div className="mt-1 max-h-[330px] overflow-y-auto">
+        <table className="w-full text-[14px]">
+          <thead className="sticky top-0 bg-violet text-left text-[12.5px] text-lilas">
+            <tr><th className="py-1.5 font-bold">Semaine du</th><th className="text-right font-bold">Tendance</th><th className="text-right font-bold">Écart</th><th className="text-right font-bold">Pesées</th><th className="text-right font-bold">Sport</th></tr>
+          </thead>
+          <tbody className="divide-y divide-prune/60">
+            {weeks.map((w) => (
+              <tr key={w.monday}>
+                <th scope="row" className="py-2 text-left font-bold">{shortDate(w.monday)}</th>
+                <td className="text-right">{fmt(w.trend)}</td>
+                <td className={`text-right font-bold ${w.delta !== null && w.delta <= -0.05 ? 'text-soleil' : ''}`}>{w.delta === null ? '—' : Math.abs(w.delta) < 0.05 ? '=' : `${w.delta < 0 ? '−' : '+'}${fmt(Math.abs(w.delta))}`}</td>
+                <td className="text-right">{w.weighIns}</td>
+                <td className="text-right">{w.sports || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
 }

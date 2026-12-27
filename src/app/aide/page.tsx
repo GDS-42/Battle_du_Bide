@@ -189,7 +189,8 @@ export default async function AidePage() {
           </p>
           <p>
             Ta <b className="text-soleil">courbe</b> (tes pesées et ta tendance, en kilos) t'attend sur le ring, après chaque pesée et dans ton Profil.
-            Elle démarre dès ta première pesée, même pendant l'échauffement, et tu es le seul à la voir.
+            Elle démarre dès ta première pesée, même pendant l'échauffement, et tu es le seul à la voir. Glisse le doigt dessus pour lire un jour&nbsp;; l'étoile marque ton plus bas, les losanges
+            bleus tes séances de sport. Dans ton Profil, elle te dit aussi ton rythme et le détail semaine par semaine.
           </p>
           <p id="imc" className="scroll-mt-24">
             Avec elle, ton <b className="text-soleil">IMC</b> (ton poids divisé par le carré de ta taille) et ton{' '}

@@ -96,6 +96,7 @@ export default async function RingPage({ params, searchParams }: { params: Promi
     ? bundle.weighIns.filter((w) => w.userId === uid && w.photoPath && (uid === user.id || w.date < today || !fightAtToday)).at(-1)?.id ?? null
     : null;
   const personal = await personalSeries(user.id, today);
+  const myBmi = bmiView(personal.trend, personal.firstWeight, user.heightCm);
   // Le % perdu n'a de sens qu'une fois la battle commencée (poids de départ fixé)
   const done = weighedToday(user.id);
   const gauge = Math.min(RULES.SUPER_MAX, preview?.gauge ?? yesterday?.gauge ?? 0);
@@ -388,7 +389,7 @@ export default async function RingPage({ params, searchParams }: { params: Promi
             <section className="flex flex-col gap-2.5">
               <SectionTitle right={personal.trend !== null ? <>{showLoss ? <b className="text-soleil">{trendLabel(me.lossPct)}</b> : null}{showLoss ? ' · ' : ''}{fmt(personal.trend, 1)} kg</> : null}>Ta courbe</SectionTitle>
               <div className="card p-3.5">
-                <WeightChart days={personal.days} range={30} marker={{ date: b.startDate, label: 'Début' }} target={chartTarget(bmiView(personal.trend, personal.firstWeight, user.heightCm))} label="Courbe de tes pesées" />
+                <WeightChart days={personal.days} marks={[{ date: b.startDate, label: 'Début' }]} target={chartTarget(myBmi)} record={!myBmi || !!myBmi.step} />
                 {pudique ? <p className="mt-1 text-[12.5px] text-lilas">Visible par toi seul.</p> : null}
               </div>
             </section>

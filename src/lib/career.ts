@@ -10,7 +10,7 @@ import { personalSeries, type PersonalSeries } from './progress';
 import { addDays, dayDiff, localDate } from './time';
 
 /** Palmarès et badges d'un joueur, toutes battles confondues. */
-export async function careerFor(user: Pick<User, 'id' | 'timezone' | 'heightCm'>, at: Date): Promise<{ career: Career; badges: BadgeState[]; personal: PersonalSeries }> {
+export async function careerFor(user: Pick<User, 'id' | 'timezone' | 'heightCm'>, at: Date): Promise<{ career: Career; badges: BadgeState[]; personal: PersonalSeries; starts: { date: string; label: string }[] }> {
   const [personal, bundles, sessions] = await Promise.all([
     personalSeries(user.id, localDate(at, user.timezone)),
     userBattles(user.id).then((list) => Promise.all(list.map((b) => loadBundle(b.id)))),
@@ -18,7 +18,9 @@ export async function careerFor(user: Pick<User, 'id' | 'timezone' | 'heightCm'>
   ]);
   const states = bundles.flatMap((x) => (x ? [{ state: computeState(x, at).state, finished: battleStatus(x.battle, at) === 'finished' }] : []));
   const c = career({ days: personal.days, battles: states, heightCm: user.heightCm, sports: sessions }, user.id);
-  return { career: c, badges: badgeStates(c), personal };
+  // Les débuts de battle, à repérer sur la courbe ; deux battles parties le même jour n'en font qu'un.
+  const starts = [...new Set(bundles.flatMap((x) => (x ? [x.battle.startDate] : [])))].map((date) => ({ date, label: 'Battle' }));
+  return { career: c, badges: badgeStates(c), personal, starts };
 }
 
 export interface Reward {

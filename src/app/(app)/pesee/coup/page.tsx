@@ -172,8 +172,8 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
           <SectionTitle right={<Link href="/profil#courbe" className="-my-3 flex min-h-11 items-center font-bold text-soleil underline">Toute ma courbe</Link>}>Ta tendance</SectionTitle>
           <div className="card flex flex-col gap-1 p-4">
           <div className="font-sans text-[28px] font-black italic">{g.trend !== null ? `${fmt(g.trend, 2)} kg` : '—'}
-            {delta !== null ? <span className="ml-2 text-[15px] not-italic text-lilas">{delta <= 0 ? '−' : '+'}{fmt(Math.abs(delta), 2)} kg</span> : null}</div>
-          <WeightChart days={g.days} range={30} target={chartTarget(view)} />
+            {delta !== null ? <span className="ml-2 text-[15px] not-italic text-lilas">{Math.abs(delta) < 0.005 ? 'stable' : `${delta < 0 ? '−' : '+'}${fmt(Math.abs(delta), 2)} kg`}</span> : null}</div>
+          <WeightChart days={g.days} target={chartTarget(view)} record={!view || !!view.step} />
           <p className="text-[13px] text-lilas">La balance fait du yo-yo ; ta tendance lisse les écarts.{view ? '' : ` ${stageLabel(bmi(g.trend, user.heightCm))}.`}</p>
           {view ? <div className="mt-2 border-t-2 border-prune pt-3"><BmiTarget view={view} start={g.firstWeight} /></div> : null}
           </div>

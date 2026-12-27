@@ -1,10 +1,10 @@
 import 'server-only';
 import { asc, eq } from 'drizzle-orm';
 import { db } from './db';
-import { weighIns } from './db/schema';
+import { sports, weighIns } from './db/schema';
 import { simulatePlayer } from './engine/battle';
 
-export interface SeriesDay { date: string; weight: number | null; trend: number | null }
+export interface SeriesDay { date: string; weight: number | null; trend: number | null; sport?: boolean }
 
 export interface PersonalSeries {
   /** Un point par jour, de la première pesée à aujourd'hui (weight = null les jours sans pesée). */
@@ -26,12 +26,16 @@ export interface PersonalSeries {
  * Elle existe dès la première pesée, donc aussi pendant l'échauffement.
  */
 export async function personalSeries(userId: string, today: string): Promise<PersonalSeries> {
-  const rows = await db.select().from(weighIns).where(eq(weighIns.userId, userId)).orderBy(asc(weighIns.date));
+  const [rows, sessions] = await Promise.all([
+    db.select().from(weighIns).where(eq(weighIns.userId, userId)).orderBy(asc(weighIns.date)),
+    db.select({ date: sports.date }).from(sports).where(eq(sports.userId, userId))
+  ]);
   if (!rows.length) return { days: [], first: null, firstWeight: null, trend: null, prevTrend: null, last: null, count: 0 };
   const first = rows[0].date;
   const until = today < first ? first : today;
   const sim = simulatePlayer(userId, { weighIns: rows.map((r) => ({ userId, date: r.date, weight: r.weight })), supers: [] }, first, until);
-  const days = sim.days.map((d) => ({ date: d.date, weight: d.weight, trend: d.trend }));
+  const sporty = new Set(sessions.map((s) => s.date));
+  const days = sim.days.map((d) => ({ date: d.date, weight: d.weight, trend: d.trend, ...(sporty.has(d.date) ? { sport: true } : {}) }));
   const trend = days[days.length - 1]?.trend ?? null;
   let prevTrend: number | null = null;
   for (let i = days.length - 2; i >= 0; i--) if (days[i].trend !== null) { prevTrend = days[i].trend; break; }

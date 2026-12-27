@@ -44,7 +44,7 @@ export function BmiTarget({ view, start }: { view: BmiView; start: number | null
                 <div className="mt-1 flex justify-between text-[12px] text-lilas"><span>départ {kg(start)}</span><span>palier {kg(s.weight)}</span></div>
               </div>
             ) : null}
-            <p className="text-[14px] leading-snug">Encore <b className="text-soleil">{kg(s.left)}&nbsp;kg</b> avant le palier IMC {s.bmi}{ratio === null || start === null ? <>, à {kg(s.weight)}&nbsp;kg</> : null}.</p>
+            <p className="text-[14px] leading-snug">Encore <b className="text-soleil">{kg(s.left)}&nbsp;kg</b> avant le palier IMC&nbsp;{s.bmi}{ratio === null || start === null ? <>, à {kg(s.weight)}&nbsp;kg</> : null}.</p>
           </div>
           <Sticker name="escabeau" size={58} />
         </div>
