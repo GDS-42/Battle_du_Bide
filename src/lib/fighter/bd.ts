@@ -7,7 +7,7 @@ import type { BdKey, FighterConfig, Pose, SpriteLook } from './types';
 /** Les combattants au choix, dans l'ordre du studio (les gabarits et les visages se mêlent dès la première ligne). */
 export const BD_KEYS = [
   'bulldozer', 'reine', 'tornado', 'comete', 'groove', 'mamie',
-  'capitaine', 'fusee', 'geek', 'lionne', 'maestro', 'papy'
+  'capitaine', 'fusee', 'geek', 'sysadmin', 'lionne', 'maestro', 'papy'
 ] as const satisfies readonly BdKey[];
 export const BD_BASE = '/bd/v1/';
 
@@ -31,6 +31,7 @@ export const BD_CAST: Record<BdKey, BdInfo> = {
   capitaine: { name: 'Le Capitaine', move: 'Le Carton Rouge', tag: 'Calme et solide', color: '#5A2A7A', trim: '#FFD23D' },
   fusee: { name: 'La Fusée', move: 'La Raclette Volante', tag: 'Vive et nerveuse', color: '#2BB5FF', trim: '#E8287C' },
   geek: { name: 'Le Geek', move: 'Le Ctrl+Alt+Suppr', tag: 'Grand et malin', color: '#2BB5FF', trim: '#FFD23D' },
+  sysadmin: { name: 'Le Sysadmin', move: 'Le Kill -9', tag: 'Barbu et costaud', color: '#2E9E6B', trim: '#140A22' },
   lionne: { name: 'La Lionne', move: 'Le Rugissement', tag: 'Crinière au vent', color: '#2E9E6B', trim: '#F4F1EA' },
   maestro: { name: 'Le Maestro', move: 'Le Coup de Baguette', tag: 'Généreux et théâtral', color: '#E8287C', trim: '#F4F1EA' },
   papy: { name: 'Papy Uppercut', move: "L'Uppercut de 1974", tag: 'Vieille école', color: '#D22B3A', trim: '#F4F1EA' }

@@ -78,7 +78,7 @@ Le générateur de l'app ([`src/lib/fighter/gen.ts`](../src/lib/fighter/gen.ts))
 
 La façon dont le jeu montre le combattant par défaut (le tracé du générateur, ci-dessus, reste le repli) : des catcheurs **masqués**, dessinés à l'encre dans l'esprit de la BD franco-belge, une image par pose. Le masque laisse voir les yeux et la bouche. On se reconnaît à un masque et à une couleur, pas à un visage.
 
-- **Douze combattants au choix**, pour qu'un maximum de monde s'y retrouve : des ronds et des minces, des jeunes et des seniors, des femmes et des hommes, des peaux, des yeux et des cheveux de partout. Le Bide a aussi son dessin.
+- **Treize combattants au choix**, pour qu'un maximum de monde s'y retrouve : des ronds et des minces, des jeunes et des seniors, des femmes et des hommes, des peaux, des yeux et des cheveux de partout. Le Bide a aussi son dessin.
 
   | Combattant | Allure | Couleur | Liseré |
   |---|---|---|---|
@@ -91,6 +91,7 @@ La façon dont le jeu montre le combattant par défaut (le tracé du générateu
   | Le Capitaine | calme et solide, arabe, barbe noire et cheveux bouclés | prune | or |
   | La Fusée | vive et nerveuse, peau mate, queue-de-cheval | bleu | magenta |
   | Le Geek | grand et malin, très mince, lunettes carrées | bleu | or |
+  | Le Sysadmin | geek lui aussi, la quarantaine bien entamée : grand, costaud, du bide, barbe poivre et sel, lunettes carrées | vert | noir |
   | La Lionne | crinière rousse, taches de rousseur, silhouette de tous les jours | vert | blanc |
   | Le Maestro | généreux et théâtral, tamoul, moustache et mèche grise | magenta | blanc |
   | Papy Uppercut | vieille école, sec, moustache blanche | rouge | blanc |
