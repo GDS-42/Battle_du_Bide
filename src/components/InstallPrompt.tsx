@@ -121,13 +121,14 @@ export function InstallPrompt() {
   const native = state.native && state.platform !== 'ios';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-encre/60" role="dialog" aria-modal="true" aria-labelledby="install-title">
-      <div className="card mx-3 mb-[max(12px,env(safe-area-inset-bottom))] flex w-full max-w-[500px] flex-col gap-3 p-5">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-encre/70" role="dialog" aria-modal="true" aria-labelledby="install-title">
+      <div className="feuille feuille-corps flex animate-rise flex-col gap-4">
         <div className="flex items-center gap-3">
-          <img src="/icons/96" alt="" width={48} height={48} className="rounded-xl border-2 border-encre" />
-          <div>
-            <div id="install-title" className="font-display text-[22px] leading-tight text-soleil">Installe l'app</div>
-            <div className="text-[13px] text-lilas">Une icône sur ton écran d'accueil, en plein écran.</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/96" alt="" width={64} height={64} className="-rotate-3 rounded-2xl border-[3px] border-encre shadow-[0_4px_0_#140A22]" />
+          <div className="min-w-0">
+            <div id="install-title" className="font-display text-[24px] leading-tight">Installe l'app</div>
+            <div className="text-[14px] leading-snug text-lilas">Une icône sur ton écran d'accueil, en plein écran.</div>
           </div>
         </div>
         <p className="text-[15px]">Pèse-toi en deux secondes chaque matin et reçois les rappels et le combat du soir.</p>
@@ -149,20 +150,26 @@ export function InstallPrompt() {
   );
 }
 
-/** Carte du profil : installer l'app plus tard (masquée si elle est déjà installée ou sur ordinateur). */
+/** Ligne des réglages du profil : installer l'app plus tard (masquée si elle est déjà installée ou sur ordinateur). */
 export function InstallCard() {
   const { state, install } = useInstall();
   const [done, setDone] = useState(false);
   if (!state || state.standalone || state.platform === 'desktop' || done) return null;
-  const native = state.native && state.platform !== 'ios';
+  const row = 'flex min-h-[54px] w-full cursor-pointer items-center gap-3 text-left text-[15.5px] font-bold';
+  if (state.native && state.platform !== 'ios') {
+    return (
+      <button type="button" className={row} onClick={async () => setDone(await install())}>
+        <Icon name="plus" size={20} className="text-soleil" /><span className="flex-1">Ajouter à l'écran d'accueil</span>
+      </button>
+    );
+  }
   return (
-    <div className="card flex flex-col gap-3 p-4">
-      <span className="font-display text-[20px] text-soleil">Installer l'app</span>
-      {native ? (
-        <button type="button" className="btn btn-violet min-h-12 text-base" onClick={async () => setDone(await install())}>
-          <Icon name="plus" size={18} /> Ajouter à l'écran d'accueil
-        </button>
-      ) : <Steps platform={state.platform} />}
-    </div>
+    <details className="group">
+      <summary className={`${row} list-none [&::-webkit-details-marker]:hidden`}>
+        <Icon name="plus" size={20} className="text-soleil" /><span className="flex-1">Installer l'app</span>
+        <Icon name="back" size={16} className="-rotate-90 text-lilas transition-transform group-open:rotate-90" />
+      </summary>
+      <div className="pb-4"><Steps platform={state.platform} /></div>
+    </details>
   );
 }

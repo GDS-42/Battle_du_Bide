@@ -8,6 +8,7 @@ import {
 import { SPRITES } from './bd-sprites';
 import { MAIN_COLOR_OPTIONS, PRESETS } from './presets';
 import type { FighterConfig } from './types';
+import { PLACES, RING_DECORS, STICKERS, stickerUrl } from '../art';
 import { BdLookSchema, FighterSchema } from '../validation';
 
 const PUBLIC = path.resolve(__dirname, '../../../public');
@@ -142,7 +143,7 @@ describe('look « BD » : dessins', () => {
       }
       if (tint) need(faceUrl(who, 'impact', 'o'));
     }
-    need('/bd/v1/decor.jpg');
+    for (const url of [...RING_DECORS, ...Object.values(PLACES), ...STICKERS.map(stickerUrl)]) need(url);
     expect(missing).toEqual([]);
   });
 });

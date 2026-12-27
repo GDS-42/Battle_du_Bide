@@ -2,6 +2,8 @@ import { sql } from 'drizzle-orm';
 import {
   boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid
 } from 'drizzle-orm/pg-core';
+import type { AgeBand, DayKind } from '../boost';
+import type { SportKind } from '../sport';
 import type { FighterConfig } from '../fighter/types';
 
 export const users = pgTable('users', {
@@ -83,6 +85,26 @@ export const weighIns = pgTable('weighins', {
   editableUntil: timestamp('editable_until', { withTimezone: true }).notNull()
 }, (t) => [uniqueIndex('weighins_user_date_idx').on(t.userId, t.date)]);
 
+/** Séance de sport déclarée : une par joueur et par jour. Elle compte au premier combat qui suit la déclaration. */
+export const sports = pgTable('sports', {
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  date: date('date', { mode: 'string' }).notNull(),
+  kind: text('kind').$type<SportKind>().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+}, (t) => [primaryKey({ columns: [t.userId, t.date] })]);
+
+/**
+ * Coup de pouce : les réponses du joueur sur son âge et ses journées, et le bonus qu'elles donnaient ce jour-là. On ajoute
+ * une ligne à chaque changement, sans jamais en modifier : c'est ce qui empêche de réécrire un combat déjà joué.
+ */
+export const boosts = pgTable('boosts', {
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  age: text('age').$type<AgeBand>(),
+  day: text('day').$type<DayKind>(),
+  pct: integer('pct').notNull()
+}, (t) => [primaryKey({ columns: [t.userId, t.createdAt] })]);
+
 export const supers = pgTable('supers', {
   battleId: uuid('battle_id').notNull().references(() => battles.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
@@ -95,7 +117,7 @@ export const feed = pgTable('feed', {
   battleId: uuid('battle_id').notNull().references(() => battles.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
   targetUserId: uuid('target_user_id').references(() => users.id, { onDelete: 'set null' }),
-  kind: text('kind').$type<'taunt' | 'nudge' | 'join' | 'comment' | 'super' | 'transformation' | 'system'>().notNull(),
+  kind: text('kind').$type<'taunt' | 'nudge' | 'join' | 'comment' | 'super' | 'sport' | 'transformation' | 'system'>().notNull(),
   text: text('text').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [index('feed_battle_idx').on(t.battleId, t.createdAt)]);
@@ -134,4 +156,6 @@ export type User = typeof users.$inferSelect;
 export type Battle = typeof battles.$inferSelect;
 export type Member = typeof battleMembers.$inferSelect;
 export type WeighIn = typeof weighIns.$inferSelect;
+export type Sport = typeof sports.$inferSelect;
+export type Boost = typeof boosts.$inferSelect;
 export type FeedItem = typeof feed.$inferSelect;

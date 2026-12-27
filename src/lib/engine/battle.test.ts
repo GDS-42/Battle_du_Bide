@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { battleEndDate, beltHeld, buildSides, playerDayPreview, rivalsOn, roundPairings, simulateBattle, simulatePlayer } from './battle';
-import { commentary } from './commentary';
+import { commentary, commentaryParts } from './commentary';
 import { RULES } from './rules';
 import { settleStakes } from './stakes';
 import { bmi, kFromBmi, stageIndex } from './silhouette';
@@ -566,5 +566,46 @@ describe('rivalsOn : qui prévenir quand un joueur se pèse', () => {
     expect(perRound).toContain(''); // un round contre Le Bide : aucun humain à prévenir
     expect(perRound).toContain('b');
     expect(perRound).toContain('c');
+  });
+});
+
+describe('barres de 150 PV (rounds à partir de RULES.BALANCE_FROM)', () => {
+  const CUT = RULES.BALANCE_FROM;
+  // Marc fond (3 % par semaine), Julie est stable : le cas qui enchaînait les K.O.
+  const fonte = (start: string, n: number) => [
+    ...series('marc', addDays(start, -3), n + 3, 100, -0.9), ...series('julie', addDays(start, -3), n + 3, 70, 0)];
+  const from = (startDate: string, weighIns: EngineWeighIn[]): EngineInput => { const d = duel(weighIns); return { ...d, battle: { ...d.battle, startDate } }; };
+  const run = (start: string, n: number) => simulateBattle(from(start, fonte(start, n)), addDays(start, n - 1));
+
+  it('un round commencé avant la bascule garde ses barres de 100 PV jusqu’au bout, le suivant passe à 150', () => {
+    const s = run(addDays(CUT, -3), 14);
+    for (const d of s.days) expect(d.pairings[0].hpMax).toBe(d.roundIndex === 0 ? RULES.HP_BEFORE : RULES.HP);
+    expect(s.days[7].pairings[0].hpBefore).toEqual({ a: RULES.HP, b: RULES.HP });
+    expect(s.rounds.map((r) => r.pairings[0].hpMax)).toEqual([RULES.HP_BEFORE, RULES.HP]);
+  });
+
+  it('les coups ne changent pas, seul le K.O. se fait attendre', () => {
+    const before = run(addDays(CUT, -28), 7), after = run(CUT, 7);
+    const hits = (s: typeof before) => s.days.map((d) => d.pairings[0].attacks.a.crochet);
+    expect(hits(after)).toEqual(hits(before));
+    const first = (s: typeof before) => s.days.findIndex((d) => d.pairings[0].ko === 'b');
+    expect(first(before)).toBeGreaterThan(-1);
+    if (first(after) > -1) expect(first(after)).toBeGreaterThan(first(before));
+    expect(after.rounds[0].pairings[0].kos.a).toBeLessThanOrEqual(1);
+    expect(after.rounds[0].pairings[0].winner).toBe(before.rounds[0].pairings[0].winner);
+  });
+
+  it('après un K.O., tout le monde repart à 150 PV et le commentateur dit le bon chiffre', () => {
+    const w = [...series('marc', addDays(CUT, -8), 15, 110, -1), ...series('julie', CUT, 7, 70, 0)];
+    const s = simulateBattle(from(CUT, w), addDays(CUT, 6));
+    const i = s.days.findIndex((d) => d.pairings[0].fresh);
+    expect(i).toBeGreaterThan(0);
+    const p = s.days[i].pairings[0];
+    expect(p.hpBefore).toEqual({ a: 150, b: 150 });
+    for (const tone of ['bon', 'trash'] as const) {
+      const c = commentaryParts(p, { [p.a]: 'Marc', [p.b]: 'Julie' }, tone, 'x');
+      expect(c.intro).not.toContain('100 PV');
+      expect(c.intro).toContain('150 PV');
+    }
   });
 });

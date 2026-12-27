@@ -7,6 +7,7 @@ import { rewardsFor, type Reward } from '@/lib/career';
 import { distinctPair, type LookStyle } from '@/lib/fighter/bd';
 import { fighterStyle } from '@/lib/look';
 import { commentaryParts } from '@/lib/engine/commentary';
+import { ringFlame } from '@/lib/engine/flame';
 import { roundEndedOn } from '@/lib/engine/recap';
 import { BOSS_ID } from '@/lib/engine/rules';
 import type { BattleState, PairingDay, SideAttack } from '@/lib/engine/types';
@@ -26,7 +27,7 @@ export default async function CombatPage({ params }: { params: Promise<{ id: str
   if (!bundle.members.some((m) => m.userId === user.id)) redirect(`/b/${bundle.battle.code}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) notFound();
   const b = bundle.battle;
-  const { state, until } = computeState(bundle, now());
+  const { input, state, until } = computeState(bundle, now());
   const fight = state.days.find((d) => d.date === date);
 
   if (!until || !fight) {
@@ -86,10 +87,11 @@ export default async function CombatPage({ params }: { params: Promise<{ id: str
         lastOfRound={day === 7}
         recapHref={recapHref}
         bd={style === 'bd'}
+        flame={ringFlame(input, date).level}
       />
-      <nav className="flex items-center justify-between gap-2 px-4 pb-6 pt-2 text-sm font-bold">
+      <nav className="mt-4 flex items-center justify-between gap-2 px-4 pb-6 pt-2 text-sm font-bold" aria-label="Autres combats">
         {prev ? <Link className="btn btn-ghost min-h-11 px-3 text-sm" href={`/battles/${id}/combat/${prev}`}>← Veille</Link> : <span />}
-        <Link className="text-soleil underline" href={`/battles/${id}`}>Retour au ring</Link>
+        <Link className="flex min-h-11 items-center text-soleil underline" href={`/battles/${id}`}>Retour au ring</Link>
         {next ? <Link className="btn btn-ghost min-h-11 px-3 text-sm" href={`/battles/${id}/combat/${next}`}>Lendemain →</Link> : <span />}
       </nav>
     </main>
@@ -116,7 +118,8 @@ function toScene(bundle: Bundle, p: PairingDay, date: string, i: number, trendAt
         ? [{ key: 'boss', cfg: bossFighter({ flip, w: 150 }, style) }]
         : ms.slice(0, 2).map((m, j) => ({ key: m.userId, cfg: fighterFor(m.user, trendAt(m.userId), { flip, w: j ? 112 : 150 }, rewards.get(m.userId), style) })),
       attack: {
-        total: att.total, jab: att.jab, crochet: att.crochet, super: att.super, teamBonus: att.teamBonus,
+        total: att.total, jab: att.jab, crochet: att.crochet, super: att.super, sport: att.sport, teamBonus: att.teamBonus,
+        off: players.some((m) => m.off),
         weighed: sid === BOSS_ID || players.some((m) => m.weighed),
         late: players.some((m) => m.late),
         blocked: players.length > 0 && players.every((m) => !m.weighed || m.blocked) && att.crochet === 0,
@@ -138,6 +141,7 @@ function toScene(bundle: Bundle, p: PairingDay, date: string, i: number, trendAt
     revived,
     a,
     b,
+    hpMax: p.hpMax,
     hpBefore: p.hpBefore,
     hpAfter: p.hpAfter,
     ko: p.ko,

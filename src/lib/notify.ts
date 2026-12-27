@@ -4,6 +4,7 @@ import { db, pool } from './db';
 import { battleMembers, battles, users, weighIns } from './db/schema';
 import { displayName, endDateOf, loadBundle, previewFor, roundOf } from './battles';
 import { sendOnce } from './push';
+import { serieAlert } from './serie';
 import { addDays, localDate, localTime, zonedInstant } from './time';
 
 const LOCK_ID = 4242_2026;
@@ -60,11 +61,10 @@ async function run(at: Date): Promise<number> {
     const f = minutes(b.fightTime);
     if (mins >= f - 60 && mins < f) {
       for (const m of bundle.members) {
-        const weighed = bundle.weighIns.some((w) => w.userId === m.userId && w.date === today);
-        if (weighed) continue;
-        const prev = previewFor(bundle, m.userId, addDays(today, -1));
-        if ((prev?.combo ?? 0) < 3) continue;
-        if (await sendOnce(m.userId, `serie:${today}`, { title: 'Série en danger !', body: `Ton combo ×${prev!.combo} saute si tu ne te pèses pas avant ${b.fightTime}.`, url: '/pesee', tag: 'serie' })) sent++;
+        const combo = previewFor(bundle, m.userId, addDays(today, -1))?.combo ?? 0;
+        const alert = serieAlert(previewFor(bundle, m.userId, today), combo, b.fightTime.replace(':', ' h '));
+        if (!alert) continue;
+        if (await sendOnce(m.userId, `serie:${today}`, { ...alert, url: '/pesee', tag: 'serie' })) sent++;
         remindedToday.add(m.userId);
       }
     }

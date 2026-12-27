@@ -3,11 +3,11 @@ import { actorsOf, blowOf, toBeats, type Scene, type SideView } from './model';
 
 const side = (over: Partial<SideView['attack']> = {}, extra: Partial<SideView> = {}): SideView => ({
   id: 'x', name: 'X', sub: '', boss: false, fighters: [],
-  attack: { total: 5, jab: 5, crochet: 0, super: 0, teamBonus: 0, weighed: true, late: false, blocked: false, garde: false, combo: 1, ...over },
+  attack: { total: 5, jab: 5, crochet: 0, super: 0, teamBonus: 0, sport: 0, off: false, weighed: true, late: false, blocked: false, garde: false, combo: 1, ...over },
   ...extra
 });
 const scene = (a: SideView, b: SideView, ko: Scene['ko'] = null, idle = false): Scene => ({
-  key: 'k', mine: true, idle, revived: false, a, b, hpBefore: { a: 60, b: 55 }, hpAfter: { a: 50, b: 45 }, ko, fresh: false, kos: { before: { a: 0, b: 0 }, after: { a: 0, b: 0 }, show: false }, lines: { intro: null, a: [], b: [], end: null }
+  key: 'k', mine: true, idle, revived: false, a, b, hpMax: 100, hpBefore: { a: 60, b: 55 }, hpAfter: { a: 50, b: 45 }, ko, fresh: false, kos: { before: { a: 0, b: 0 }, after: { a: 0, b: 0 }, show: false }, lines: { intro: null, a: [], b: [], end: null }
 });
 
 describe('replay : du combat aux séquences', () => {
@@ -26,16 +26,16 @@ describe('replay : du combat aux séquences', () => {
     expect(toBeats(s, true).map((b) => b.kind)).toEqual(['intro', 'blow', 'blow']);
     const beats = toBeats(s, false);
     expect(beats).toEqual([
-      { kind: 'blow', by: 'a', blow: 'crochet', dmg: 12, late: false, move: null },
-      { kind: 'blow', by: 'b', blow: 'jab', dmg: 5, late: false, move: null }
+      { kind: 'blow', by: 'a', blow: 'crochet', dmg: 12, sport: 0, late: false, move: null },
+      { kind: 'blow', by: 'b', blow: 'jab', dmg: 5, sport: 0, late: false, move: null }
     ]);
   });
 
   it('K.O. : le futur vaincu frappe d’abord, le vainqueur porte le coup final', () => {
     const a = side({ super: 15, total: 20 }, { move: 'La Tornade' }), b = side();
     expect(toBeats(scene(a, b, 'b'), false)).toEqual([
-      { kind: 'blow', by: 'b', blow: 'jab', dmg: 5, late: false, move: null },
-      { kind: 'ko', by: 'a', blow: 'super', dmg: 20, late: false, move: 'La Tornade' }
+      { kind: 'blow', by: 'b', blow: 'jab', dmg: 5, sport: 0, late: false, move: null },
+      { kind: 'ko', by: 'a', blow: 'super', dmg: 20, sport: 0, late: false, move: 'La Tornade' }
     ]);
     expect(toBeats(scene(a, b, 'a'), false).map((x) => [x.kind, 'by' in x ? x.by : null])).toEqual([['blow', 'a'], ['ko', 'b']]);
   });
@@ -52,6 +52,17 @@ describe('replay : du combat aux séquences', () => {
       expect(acted.filter((x) => x === 'a')).toHaveLength(1);
       expect(acted.filter((x) => x === 'b')).toHaveLength(1);
     }
+  });
+
+  it('jour off et sport : le jab part seul, l’uppercut ouvre la série ou fait le coup à lui seul', () => {
+    const off = side({ weighed: false, off: true }), sportif = side({ sport: 3, total: 8 }), seul = side({ weighed: false, jab: 0, sport: 3, total: 3 });
+    expect([off, sportif, seul].map(blowOf)).toEqual(['auto', 'jab', 'uppercut']);
+    expect(toBeats(scene(sportif, seul), false)).toEqual([
+      { kind: 'blow', by: 'a', blow: 'jab', dmg: 8, sport: 3, late: false, move: null },
+      { kind: 'blow', by: 'b', blow: 'uppercut', dmg: 3, sport: 0, late: false, move: null }
+    ]);
+    // Un jab parti tout seul peut donner le coup final : le camp n'est pas « absent ».
+    expect(toBeats(scene(off, side(), 'b'), false).map((b) => b.kind)).toEqual(['blow', 'ko']);
   });
 
   it('un absent ne porte jamais de coup final', () => {

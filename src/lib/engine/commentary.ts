@@ -125,6 +125,24 @@ const T = {
   roundWinKo: {
     bon: ['Fin du round ! {W} l’emporte aux K.O., {A} à {B}.', 'La cloche sonne : round pour {W}, {A} K.O. à {B} !'],
     trash: ['Fin du round : {W} repart avec, {A} K.O. à {B}. {L} repart avec ses regrets.', 'Cloche ! {W} empoche le round aux K.O., {A} à {B}.']
+  },
+  // Jour off (combats à partir de RULES.OFF_FROM) et séance de sport : familles ajoutées, elles aussi.
+  off: {
+    bon: ['Jour off pour {X} : le jab part tout seul, {N}. Rien de perdu.', '{X} souffle ce soir, son jab fait le travail : {N}.', 'Pas de pesée pour {X}, pas de drame : un jab automatique, {N}.'],
+    trash: ['{X} a pris sa soirée. Son jab, lui, a pointé à l’heure : {N}.', 'Même sans le patron, le jab de {X} tombe : {N}.', '{X} frappe en pilote automatique : {N}. Le crochet est en congé.']
+  },
+  sport: {
+    bon: ['{X} a fait sa séance de sport : uppercut en prime, {N} !', 'Et voilà l’uppercut du sport pour {X} : {N} !', 'Une séance au compteur pour {X} : {N} d’uppercut, bien joué !'],
+    trash: ['{X} a fait du sport, et ça se paie cash : uppercut, {N} !', 'Uppercut de {X}, {N}. Ça, c’est la séance du jour.', '{X} sort de l’entraînement et distribue : {N} d’uppercut !']
+  },
+  // Bonus d'équipe un soir où quelqu'un est en jour off : personne ne manque, mais tout le monde ne s'est pas pesé.
+  teamOff: {
+    bon: ['L’équipe {X} tient bon : +2 PV !', 'Jour off ou pas, {X} reste soudée : +2 PV de bonus d’équipe !'],
+    trash: ['{X} attaque en meute, même au repos : +2 PV !', 'Un hamac, une équipe, et {X} gratte quand même +2 PV.']
+  },
+  sportOnly: {
+    bon: ['Pas de pesée à l’heure pour {X}, mais une séance de sport : uppercut, {N} !', '{X} répond par le sport : uppercut, {N} !'],
+    trash: ['{X} esquive la balance, pas l’entraînement : uppercut, {N} !', 'Pas de pesée à l’heure, mais du sport : {X} place son uppercut, {N}.']
   }
 } as const;
 
@@ -138,6 +156,15 @@ function sideLines(side: string, att: SideAttack, name: string, tone: Tone, seed
   if (side === BOSS_ID) return [line('boss', tone, seed, { N: pv(att.total) })];
   const members = Object.values(att.members);
   if (!members.some((m) => m.weighed)) {
+    // Jour off d'abord : c'est ce qui a été annoncé le soir même, une pesée tardive ne change pas le texte.
+    if (members.some((m) => m.off)) {
+      return [
+        line('off', tone, seed + 'off', { X: name, N: pv(att.jab) }),
+        ...(att.sport > 0 ? [line('sport', tone, seed + 'spo', { X: name, N: pv(att.sport) })] : []),
+        ...(att.teamBonus > 0 ? [line('teamOff', tone, seed + 'team', { X: name })] : [])
+      ];
+    }
+    if (att.sport > 0) return [line('sportOnly', tone, seed + 'spo', { X: name, N: pv(att.sport) })];
     const kind = members.some((m) => m.late) ? 'late' : members.some((m) => m.gardeUsed) ? 'garde' : 'absent';
     return [line(kind, tone, seed + 'abs', { X: name })];
   }
@@ -148,8 +175,9 @@ function sideLines(side: string, att: SideAttack, name: string, tone: Tone, seed
   } else {
     out.push(line('jab', tone, seed + 'jab', { X: name, N: pv(att.jab) }));
   }
+  if (att.sport > 0) out.push(line('sport', tone, seed + 'spo', { X: name, N: pv(att.sport) }));
   if (att.super > 0) out.push(line('super', tone, seed + 'sup', { X: name, S: superName || 'Le Super Coup' }));
-  if (att.teamBonus > 0) out.push(line('team', tone, seed + 'team', { X: name }));
+  if (att.teamBonus > 0) out.push(line(members.some((m) => m.off) ? 'teamOff' : 'team', tone, seed + 'team', { X: name }));
   const streak = Math.max(0, ...members.filter((m) => m.weighed).map((m) => m.combo));
   if (MILESTONES.includes(streak)) out.push(line('streak', tone, seed + 'stk', { X: name, C: String(streak) }));
   return out;
@@ -186,17 +214,20 @@ export function commentaryParts(
   const tally = ka + kb === 0 ? '' : ka === kb ? line('tallyTie', tone, seed + 'tl', koVars) : line('tally', tone, seed + 'tl', { X: koLeader, ...koVars });
   const koVerdict = () => line('roundWinKo', tone, seed + 'rd', { W: koLeader, L: koTrailer, ...koVars });
   const join = (...parts: string[]) => parts.filter(Boolean).join(' ');
-  const intro = p.fresh ? line('fresh', tone, seed + 'fr', {}) : null;
+  // Les phrases de reprise disent « 100 PV », les barres d'alors. On corrige le nombre au vol plutôt que les phrases :
+  // le tirage et le texte des replays déjà vus ne bougent pas.
+  const full = (s: string) => s.replace(/\b100 PV/g, `${p.hpMax} PV`);
+  const intro = p.fresh ? full(line('fresh', tone, seed + 'fr', {})) : null;
   let end: string;
   if (p.ko === 'both') {
     end = line('koBoth', tone, seed + 'ko', {});
-    if (p.resumes) end = join(end, tally, line('resume', tone, seed + 'rs', {}));
+    if (p.resumes) end = join(end, tally, full(line('resume', tone, seed + 'rs', {})));
   } else if (p.ko) {
     const loser = p.ko === 'a' ? na : nb, winner = p.ko === 'a' ? nb : na;
     const wonKos = p.ko === 'a' ? kb : ka, lostKos = p.ko === 'a' ? ka : kb;
     if (p.resumes) {
       // Le duel reprend demain : le K.O. marque un point, il ne donne pas le round.
-      end = join(line('koPoint', tone, seed + 'ko', { W: winner, L: loser }), wonKos + lostKos > 1 ? tally : '', line('resume', tone, seed + 'rs', {}));
+      end = join(line('koPoint', tone, seed + 'ko', { W: winner, L: loser }), wonKos + lostKos > 1 ? tally : '', full(line('resume', tone, seed + 'rs', {})));
     } else if (lostKos > wonKos) {
       // K.O. du dernier soir, mais l'autre camp en a marqué davantage : le round est pour lui.
       end = join(line('koPoint', tone, seed + 'ko', { W: winner, L: loser }), koVerdict());

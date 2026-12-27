@@ -4,17 +4,18 @@
 import { inArray, like } from 'drizzle-orm';
 import { db, pool } from '../src/lib/db';
 import { runMigrations } from '../src/lib/db/migrate';
-import { battleMembers, battles, feed, supers, users, weighIns } from '../src/lib/db/schema';
+import { battleMembers, battles, feed, sports, supers, users, weighIns } from '../src/lib/db/schema';
 import { PRESETS } from '../src/lib/fighter/presets';
+import type { SportKind } from '../src/lib/sport';
 import { addDays, localDate, now, weekday, zonedInstant } from '../src/lib/time';
 
 const TZ = process.env.DEFAULT_TIMEZONE || 'Europe/Paris';
 
-const PEOPLE = [
-  { email: 'marc@demo.local', name: 'Marc', preset: 'bulldozer', height: 178, start: 96.4, slope: -0.09, skip: [3, 11] },
-  { email: 'julie@demo.local', name: 'Julie', preset: 'fusee', height: 165, start: 74.2, slope: -0.07, skip: [6] },
-  { email: 'sam@demo.local', name: 'Sam', preset: 'groove', height: 182, start: 104.8, slope: -0.12, skip: [2, 9, 10] },
-  { email: 'nadia@demo.local', name: 'Nadia', preset: 'reine', height: 170, start: 81.5, slope: -0.06, skip: [] as number[] }
+const PEOPLE: { email: string; name: string; preset: string; height: number; start: number; slope: number; skip: number[]; sport: Record<number, SportKind> }[] = [
+  { email: 'marc@demo.local', name: 'Marc', preset: 'bulldozer', height: 178, start: 96.4, slope: -0.09, skip: [3, 11], sport: { 1: 'course', 4: 'muscu', 8: 'course', 12: 'velo' } },
+  { email: 'julie@demo.local', name: 'Julie', preset: 'fusee', height: 165, start: 74.2, slope: -0.07, skip: [6], sport: { 2: 'yoga', 5: 'natation', 10: 'yoga' } },
+  { email: 'sam@demo.local', name: 'Sam', preset: 'groove', height: 182, start: 104.8, slope: -0.12, skip: [2, 9, 10], sport: { 3: 'collectif' } },
+  { email: 'nadia@demo.local', name: 'Nadia', preset: 'reine', height: 170, start: 81.5, slope: -0.06, skip: [], sport: { 6: 'marche', 13: 'marche' } }
 ];
 
 /** Bruit pseudo-aléatoire reproductible (la balance fait du yo-yo). */
@@ -54,6 +55,11 @@ async function main() {
     }
   });
   await db.insert(weighIns).values(rows);
+  // Séances de sport, en fin d'après-midi
+  await db.insert(sports).values(PEOPLE.flatMap((p) => Object.entries(p.sport).map(([d, kind]) => {
+    const date = addDays(start, Number(d));
+    return { userId: id(p.email), date, kind, createdAt: zonedInstant(date, '18:30', TZ) };
+  })).filter((x) => x.createdAt <= now()));
 
   const [duel] = await db.insert(battles).values({
     code: 'DEMODUEL', name: 'Marc vs Julie', format: 'duel', rounds: 8, startDate: start, fightTime: '21:00', timezone: TZ,

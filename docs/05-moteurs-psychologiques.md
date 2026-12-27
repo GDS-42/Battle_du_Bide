@@ -58,19 +58,19 @@ Chaque famille de la partie 3 suit le même plan : **le mécanisme** (ce que dit
 | IMC en clair, prochain palier en kilos, jauge depuis le poids de départ | Objectif précis et proche, progression entamée | Psychologie de la motivation, comportement du consommateur | Locke & Latham, 2002 ; Kivetz et al., 2006 ; Nunes & Drèze, 2006 | 🟡 Plausible | [3.8](#38-compétence-et-équité) |
 | Écran « Coup chargé », combat le soir même | Récompense immédiate contre la préférence pour le présent | Économie comportementale | Ainslie, 1975 ; O'Donoghue & Rabin, 1999 | 🟡 Plausible | [3.2](#32-le-présent-contre-le-futur) |
 | Résultats secrets jusqu'à l'heure du combat, compte à rebours | Curiosité, anticipation | Psychologie cognitive, neurosciences | Loewenstein, 1994 ; Knutson et al., 2001 | 🟠 Pari | [3.2](#32-le-présent-contre-le-futur) |
-| Rounds de 7 jours, vie remise à 100 PV | Effet « nouveau départ » | Économie comportementale | Dai, Milkman & Riis, 2014 | 🟡 Plausible | [3.2](#32-le-présent-contre-le-futur) |
+| Rounds de 7 jours, vie remise à 150 PV | Effet « nouveau départ » | Économie comportementale | Dai, Milkman & Riis, 2014 | 🟡 Plausible | [3.2](#32-le-présent-contre-le-futur) |
 | Barre de vie à défendre | Aversion à la perte | Économie comportementale | Kahneman & Tversky, 1979 ; Patel et al., 2016 | 🟡 Plausible | [3.3](#33-la-peur-de-perdre) |
 | Gants dorés, ceinture à défendre | Effet de dotation | Économie comportementale | Kahneman, Knetsch & Thaler, 1990 | 🟠 Pari | [3.3](#33-la-peur-de-perdre) |
 | Heure de pesée choisie, rappel du matin | Intention de mise en œuvre, déclencheur | Psychologie de la motivation | Gollwitzer & Sheeran, 2006 | 🟢 Établi | [3.4](#34-lhabitude) |
 | Combo, paliers à 7 et 21 jours, jauge de super | Formation d'habitude, gradient de but | Psychologie, comportement du consommateur | Lally et al., 2010 ; Kivetz et al., 2006 | 🟡 Plausible | [3.4](#34-lhabitude) |
-| Garde, pesée tardive qui sauve la série | Série réparable, effet « foutu pour foutu » | Comportement du consommateur | Silverman & Barasch, 2023 ; Herman & Mack, 1975 | 🟡 Plausible | [3.4](#34-lhabitude) |
+| Jours off, garde, pesée tardive qui sauve la série | Série réparable, effet « foutu pour foutu » | Comportement du consommateur | Silverman & Barasch, 2023 ; Herman & Mack, 1975 | 🟡 Plausible | [3.4](#34-lhabitude) |
 | Duel, y compris en tournoi | Comparaison sociale, rivalité, effet N | Psychologie sociale | Patel et al., 2019 (STEP UP) ; Garcia & Tor, 2009 | 🟢 Établi pour l'activité physique | [3.5](#35-les-autres) |
-| Équipes de 2, bonus si les deux se pèsent | Effet Köhler, appartenance au groupe | Psychologie sociale | Hertel, Kerr & Messé, 2000 ; Tajfel et al., 1971 | 🟡 Plausible | [3.5](#35-les-autres) |
+| Équipes de 2, bonus si personne ne manque à l'appel | Effet Köhler, appartenance au groupe | Psychologie sociale | Hertel, Kerr & Messé, 2000 ; Tajfel et al., 1971 | 🟡 Plausible | [3.5](#35-les-autres) |
 | « Ton rival s'est pesé », coup de coude, liste de ceux qui se sont pesés | Norme descriptive, déclencheur social | Psychologie sociale | Cialdini, Reno & Kallgren, 1990 | 🟡 Plausible | [3.5](#35-les-autres) |
 | Flamme du ring : série commune, décor qui s'embellit par paliers | Objectif commun où chacun est indispensable, gradient de but | Psychologie sociale, comportement du consommateur | Hertel, Kerr & Messé, 2000 ; Patel et al., 2019 (STEP UP) ; Kivetz et al., 2006 | 🟠 Pari | [3.5](#35-les-autres) |
 | Gage, cagnotte déclarative | Dispositif d'engagement | Économie comportementale | Bryan, Karlan & Nelson, 2010 ; Kullgren et al., 2013 | 🟡 Plausible | [3.6](#36-lengagement) |
 | « Transformation ! » (silhouettes avant/après) ; combattant à la corpulence réelle avec l'ancien dessin seulement | Auto-modélisation, effet Protée, auto-efficacité | Psychologie des médias | Fox & Bailenson, 2009 ; Bandura, 1977 | 🟠 Pari | [3.7](#37-lidentité) |
-| Badges sur trois axes, palmarès | Besoin de compétence | Psychologie de la motivation | Deci & Ryan, 2000 | 🟠 Pari | [3.8](#38-compétence-et-équité) |
+| Badges sur quatre axes, palmarès | Besoin de compétence | Psychologie de la motivation | Deci & Ryan, 2000 | 🟠 Pari | [3.8](#38-compétence-et-équité) |
 | Score en %, crochet relatif au round, Le Bide rééquilibré | Équité, défi à sa mesure | Psychologie de la motivation, économie | Locke & Latham, 2002 ; Brown, 2011 | 🟡 Plausible | [3.8](#38-compétence-et-équité) |
 | Combat du soir à heure fixe, replay commenté | Rituel partagé, jeu comme espace à part | Sociologie, études du jeu | Collins, 2004 ; Huizinga, 1938 ; Caillois, 1958 | 🟠 Pari | [3.9](#39-le-rituel-et-le-récit) |
 | Bilan de round à partager, finale | Règle pic-fin, partage des bonnes nouvelles | Psychologie cognitive et sociale | Kahneman et al., 1993 ; Gable et al., 2004 | 🟡 Plausible | [3.9](#39-le-rituel-et-le-récit) |
@@ -92,7 +92,7 @@ Chaque famille de la partie 3 suit le même plan : **le mécanisme** (ce que dit
 **Dans le jeu.**
 
 - **La pesée du matin est l'action centrale** : dix secondes, une fois par jour, et tout le reste en découle.
-- **La courbe** montre les pesées et la tendance dès la première pesée, échauffement compris. Elle est visible par le joueur seul.
+- **La courbe** montre les pesées et la tendance dès la première pesée, échauffement compris. Elle est visible par le joueur seul. On la lit au doigt, jour par jour ; dans le profil elle dit aussi le rythme récent et convertit les kilos perdus en objets, sans jamais commenter le corps.
 - **L'IMC en clair et le prochain palier** l'accompagnent : le joueur lit où il en est, et ce qu'il lui reste jusqu'au palier suivant ([3.8](#38-compétence-et-équité)).
 - **Le suivi est consigné et en partie public** : tout le ring voit qui s'est pesé, et le combat du soir en donne le résultat. Ce sont les deux conditions qui renforcent l'effet chez Harkin et al.
 - **La tendance lissée** remplace la pesée brute. Le poids varie d'un jour à l'autre sans rapport avec la masse grasse : chez de jeunes hommes, environ un tiers des écarts d'un jour au lendemain atteignent 0,5 kg (Edholm, Adam & Best, 1974), et le poids suit un cycle hebdomadaire, plus haut après le week-end (Orsama et al., 2014). Juger un joueur sur la pesée du jour reviendrait à récompenser le bruit.
@@ -117,8 +117,8 @@ Deux autres ressorts jouent sur le temps :
 - **« Coup chargé »** : dans la minute qui suit la pesée, un écran montre ce qu'elle rapporte (jab, crochet, jauge de super, série).
 - **Le combat a lieu le soir même.** La récompense est à moins de 24 heures, pas à trois mois.
 - **Le suspense** : jusqu'à l'heure du combat, on sait qui s'est pesé, mais pas ce que valent les coups. Un compte à rebours indique le temps qu'il reste.
-- **Chaque round est un nouveau départ** : la vie repart à 100 PV et le crochet se mesure par rapport au plus bas du round. Une mauvaise semaine n'hypothèque pas la suivante. L'organisateur peut faire démarrer la battle un lundi pour profiter du repère du calendrier.
-- **On se relève d'un K.O. dès le lendemain** : les deux camps repartent à 100 PV, et le K.O. compte un point dans le round. Un K.O. qui arrêtait le round privait les deux joueurs de leur combat du soir, c'est-à-dire de la récompense immédiate, jusqu'à la semaine suivante. C'est une règle de jeu, pas un résultat de recherche : elle protège le rendez-vous quotidien, et d'abord pour celui qui vient de tomber.
+- **Chaque round est un nouveau départ** : la vie repart à 150 PV et le crochet se mesure par rapport au plus bas du round. Une mauvaise semaine n'hypothèque pas la suivante. L'organisateur peut faire démarrer la battle un lundi pour profiter du repère du calendrier.
+- **On se relève d'un K.O. dès le lendemain** : les deux camps repartent à 150 PV, et le K.O. compte un point dans le round. Un K.O. qui arrêtait le round privait les deux joueurs de leur combat du soir, c'est-à-dire de la récompense immédiate, jusqu'à la semaine suivante. C'est une règle de jeu, pas un résultat de recherche : elle protège le rendez-vous quotidien, et d'abord pour celui qui vient de tomber.
 
 **Limites.** Ces théories sont solides, mais aucune ne dit qu'un coup de poing virtuel pèse autant qu'une récompense réelle. L'étude de Dai et al. porte sur des données d'archives et sur les repères naturels du calendrier : un début de round est un repère fabriqué. Le lien entre suspense et retour dans l'app est un pari.
 
@@ -130,7 +130,7 @@ Un essai l'a appliqué à l'activité physique (Patel et al., 2016, 281 particip
 
 **Dans le jeu.**
 
-- **La barre de vie** : 100 PV sont donnés au début de chaque round, et on les défend. C'est le cadrage en perte, traduit en jeu de combat.
+- **La barre de vie** : 150 PV sont donnés au début de chaque round, et on les défend. C'est le cadrage en perte, traduit en jeu de combat.
 - **La série** (combo) : plus elle est longue, plus la rompre coûte.
 - **Les gants dorés** s'obtiennent à 21 jours de série et se perdent si elle casse. L'aide le dit : ils restent dorés « tant que ta série tient ».
 - **La ceinture se défend** : le champion la garde tant que sa tendance reste à ±1 % de son niveau de fin de battle et qu'il se pèse au moins 5 jours sur 7.
@@ -157,7 +157,7 @@ Un essai l'a appliqué à l'activité physique (Patel et al., 2016, 281 particip
 - **L'heure de pesée** est choisie par le joueur, et un rappel arrive à cette heure-là : un plan « quand et où », plus un déclencheur. L'aide recommande toujours le même moment et les mêmes conditions, donc un contexte stable.
 - **La pesée prend dix secondes** : la capacité n'est jamais l'obstacle.
 - **Le combo et ses paliers** (jab plus fort à 7 puis 21 jours), **la jauge de super** (7 crans), **une garde tous les 7 jours** : toujours un but proche.
-- **Une série réparable.** La garde sauve automatiquement la série un jour sans pesée. Une pesée faite après la cloche ne donne pas de coup, mais elle sauve la série et met la tendance à jour. Un écart ne devient pas un échec total.
+- **Une série qui respire.** Un ou deux jours sautés ne coûtent rien : le jab part tout seul et la série attend. Au-delà, la garde la sauve automatiquement. Une pesée faite après la cloche ne change pas le combat, mais elle sauve la série et met la tendance à jour. Un écart ne devient pas un échec total.
 - **On ne part pas de zéro** : les pesées d'échauffement comptent déjà pour la courbe, les badges et la série qui mène aux gants dorés.
 - **8 semaines par défaut**, soit 56 jours : l'ordre de grandeur de la médiane de Lally.
 
@@ -165,7 +165,7 @@ Un essai l'a appliqué à l'activité physique (Patel et al., 2016, 281 particip
 
 - « 66 jours » n'est pas un seuil. C'est une médiane, calculée sur 39 participants, avec une très grande dispersion.
 - L'effet des intentions de mise en œuvre a été revu à la baisse depuis 2006.
-- Une série a un revers : quand elle devient le but, sa rupture peut faire tout lâcher. La garde et la pesée tardive servent à l'amortir, sans garantie.
+- Une série a un revers : quand elle devient le but, sa rupture peut faire tout lâcher. Les jours off, la garde et la pesée tardive servent à l'amortir, sans garantie.
 
 ### 3.5 Les autres
 
@@ -191,7 +191,7 @@ Les essais de santé vont dans le même sens :
 **Dans le jeu.**
 
 - **Le duel est l'unité de base**, même en tournoi : chaque round oppose deux camps, et l'adversaire change au round suivant. Peu de concurrents, des affrontements répétés, des scores serrés : les ingrédients de la rivalité.
-- **Les équipes de 2** : le score est la moyenne des deux membres, avec 2 PV de bonus si les deux se sont pesés. Chacun est indispensable à l'autre.
+- **Les équipes de 2** : le score est la moyenne des deux membres, avec 2 PV de bonus si personne ne manque à l'appel (pesé, ou en jour off). Chacun est indispensable à l'autre.
 - **On voit qui s'est pesé.** Une notification part quand l'adversaire du round vient de se peser, et un coup de coude peut être envoyé une fois par jour à un rival en retard.
 - **La flamme du ring** : une série commune, qui compte les jours d'affilée où tous les joueurs se sont pesés, rivaux compris. Chacun y est indispensable, comme dans l'effet Köhler ou dans le bras « collaboration » de STEP UP. À 7, 14 et 30 jours, le décor du ring s'embellit : toujours un palier proche ([3.4](#34-lhabitude)). Un absent remet le compteur à zéro, mais le décor gagné reste acquis, et aucun message ne désigne celui qui a éteint la flamme.
 - **Le fil du ring et les réactions** donnent un public au combat.
@@ -268,8 +268,9 @@ S'engager devant les autres met aussi en jeu sa « face » : l'image de soi que 
 **Dans le jeu.**
 
 - **L'équité.** Tout est exprimé en % du poids de départ et calculé sur la tendance lissée. Une pesée faite après l'heure du combat ne frappe pas ce soir-là, et un combat révélé ne change plus. Le Bide, qui complète le tableau quand le nombre de camps est impair, frappe comme la moyenne des autres camps du soir, avec un minimum de 4 PV.
-- **Des écarts serrés.** Chaque round repart à 100 PV et le crochet se mesure par rapport au plus bas du round : un joueur distancé au classement peut gagner le round suivant. Dans un round, celui qui est mis K.O. se relève le lendemain à 100 PV et peut rendre le K.O.
-- **Plusieurs façons d'être bon.** Les 18 badges couvrent la régularité, la progression et le combat. Se peser donne toujours un jab, même quand le poids stagne.
+- **Le coup de pouce** renforce un peu les crochets de ceux pour qui c'est plus lent : journées assises, 40 ans passés. Facultatif, plafonné à 20 %, jamais une pénalité. Il doit donner le sentiment d'un défi à sa mesure, pas décider du round.
+- **Des écarts serrés.** Chaque round repart à 150 PV et le crochet se mesure par rapport au plus bas du round : un joueur distancé au classement peut gagner le round suivant. Dans un round, celui qui est mis K.O. se relève le lendemain barre pleine et peut rendre le K.O.
+- **Plusieurs façons d'être bon.** Les 21 badges couvrent la régularité, la progression, le sport et le combat. Se peser donne toujours un jab, même quand le poids stagne.
 - **Des objectifs précis et proches** : le prochain palier du combo, la jauge de super, le badge suivant avec son compteur, et le **prochain palier d'IMC**, converti en kilos. Sa jauge part du poids de départ : la progression affichée est déjà entamée ([3.4](#34-lhabitude)). Franchir un palier donne un badge, et l'écran « Transformation ! » annonce le suivant.
 - **L'autonomie** : un combattant à soi, un super déclenché le soir que l'on choisit, et pour l'organisateur le format, l'enjeu, le ton et la date de départ.
 - **Les retours** : l'écran « Coup chargé » après chaque pesée et le commentateur du combat.
@@ -280,6 +281,7 @@ S'engager devant les autres met aussi en jeu sa « face » : l'image de soi que 
 - La méta-analyse de 1999 reste débattue sur les récompenses matérielles, et des badges n'en sont pas.
 - L'étude de Hanus & Fox est une quasi-expérience sur 71 étudiants. Celle de Brown est discutée par des travaux ultérieurs.
 - Le score en % du poids de départ est la convention des concours de perte de poids, pas un choix validé par la recherche (voir [00-recherche.md](00-recherche.md), §10).
+- **Le coup de pouce est un choix de jeu, pas une mesure.** L'écart lié à l'âge est faible, et dans les essais les plus âgés perdent souvent davantage (voir [00-recherche.md](00-recherche.md), §13 bis). Un bonus déclaratif peut aussi se contester entre amis : d'où le total affiché à tous.
 - **Le palier d'IMC est un repère de jeu, pas un objectif médical.** L'IMC ne distingue pas le muscle de la graisse, les paliers 27 et 23 ne sont pas des seuils de l'OMS, et aucun essai ne montre qu'afficher un palier fasse maigrir davantage. L'accélération près du but et la progression entamée ont été mesurées sur des cartes de fidélité, pas sur des kilos.
 
 ### 3.9 Le rituel et le récit

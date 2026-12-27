@@ -1,3 +1,4 @@
+import { stickerUrl } from '@/lib/art';
 import { BD_BOSS, BD_CAST, faceFor, faceUrl, poseFor, spriteUrl, tintHex, tintable } from '@/lib/fighter/bd';
 import type { SpriteLook } from '@/lib/fighter/types';
 
@@ -21,7 +22,7 @@ export function TintLayer({ url, color }: { url: string; color: string }) {
 
 /**
  * Combattant dessiné (look « BD ») : l'image de la pose, placée dans le même cadre que le tracé du générateur,
- * avec sa couleur (calque), sa ceinture de champion (bande de taille dorée) et l'insigne des gants dorés.
+ * avec sa couleur (calque), sa ceinture de champion (bande de taille dorée) et la paire de gants dorés à la taille.
  */
 export function BdFighter({ look, pose, w = 240, flip, className, title }: {
   look: SpriteLook; pose: string; w?: number; flip?: boolean; className?: string; title?: string;
@@ -48,17 +49,11 @@ export function BdFighter({ look, pose, w = 240, flip, className, title }: {
           {can && look.belt ? <span data-reward="ceinture"><TintLayer url={spriteUrl(look.who, name, 'b')} color={GOLD} /></span> : null}
         </span>
         {look.gold && name !== 'ko' && name !== 'vol' ? (
-          // Gants dorés (série de 21 jours) : une médaille portée derrière le combattant, à hauteur de taille
+          // Gants dorés (série de 21 jours) : la paire pend à sa taille, par ses lacets
           // (rangée quand il vole ou gît au tapis : elle flotterait au-dessus de lui).
-          <svg data-reward="gants" viewBox="-18 -18 36 36" width="34" height="34" style={{ position: 'absolute', left: BD_FRAME.cx - 74, top: BD_FRAME.ground - 104, overflow: 'visible' }}>
-            <circle r="16" style={{ fill: '#FFF4E3', stroke: '#140A22', strokeWidth: 3 }} />
-            <circle r="11.5" style={{ fill: 'none', stroke: GOLD, strokeWidth: 2 }} />
-            <g transform="translate(-1 1) scale(.5)">
-              <path d="M -12 -13 C 1 -19 19 -14 19 0 C 19 14 4 17 -10 14 Z" style={{ fill: GOLD, stroke: '#140A22', strokeWidth: 4.5, strokeLinejoin: 'round' }} />
-              <path d="M -20 -10 L -11 -11 L -11 11 L -20 10 Z" style={{ fill: '#FFF4E3', stroke: '#140A22', strokeWidth: 4, strokeLinejoin: 'round' }} />
-            </g>
-            <path d="M11 -17 L12.6 -12.6 L17 -11 L12.6 -9.4 L11 -5 L9.4 -9.4 L5 -11 L9.4 -12.6 Z" style={{ fill: GOLD, stroke: '#140A22', strokeWidth: 1.4, strokeLinejoin: 'round' }} />
-          </svg>
+          // eslint-disable-next-line @next/next/no-img-element
+          <img data-reward="gants" src={stickerUrl('gants')} alt="" width={40} height={40} draggable={false} decoding="async"
+            style={{ position: 'absolute', left: BD_FRAME.cx - 54, top: BD_FRAME.ground - 96, width: 40, height: 40, maxWidth: 'none' }} />
         ) : null}
       </span>
     </span>

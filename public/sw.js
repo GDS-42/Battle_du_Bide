@@ -1,5 +1,5 @@
 /* Service worker de Battle du Bide : installation PWA, page hors ligne et notifications push. */
-const CACHE = 'bdb-v1';
+const CACHE = 'bdb-v2'; // à changer quand la page hors ligne change : les apps installées la rechargent
 const OFFLINE = '/hors-ligne';
 
 self.addEventListener('install', (event) => {

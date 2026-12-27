@@ -3,6 +3,7 @@
 //
 // Ce module ne touche au navigateur qu'à l'intérieur de createStage() : il peut donc être importé sans risque,
 // et n'est chargé qu'au clic sur « Lancer le combat ». Tout texte venu d'un joueur est posé par textContent.
+import { stickerUrl } from '@/lib/art';
 import { assetsOf, BD_BOSS, BD_CAST, faceFor, faceUrl, poseFor, spriteUrl, tintHex, tintable } from '@/lib/fighter/bd';
 import { SPRITES, type FaceMeta, type PoseMeta } from '@/lib/fighter/bd-sprites';
 import type { SpriteLook } from '@/lib/fighter/types';
@@ -29,15 +30,13 @@ export interface Stage {
   destroy(): void;
 }
 
-const INK = '#140A22', CREAM = '#FFF4E3', SUN = '#FFD23D', MINT = '#2BFFB0', LILAS = '#CDB8F0', ORANGE = '#F7893B', MAG = '#E8287C', GOLD = '#FFC61A';
+const INK = '#140A22', CREAM = '#FFF4E3', SUN = '#FFD23D', MINT = '#2BFFB0', LILAS = '#CDB8F0', ORANGE = '#F7893B', MAG = '#E8287C', GOLD = '#FFC61A', CYAN = '#5CE1FF';
 const FW = 150, FH = 200, SC = FW / 240, GROUND = 38, GY = 300 * SC, KO_X = 8;
 const EASE = { out: 'cubic-bezier(.2,.8,.3,1)', in: 'cubic-bezier(.6,0,.9,.4)', back: 'cubic-bezier(.3,1.7,.5,1)', snap: 'cubic-bezier(.3,0,.1,1)' };
 const STAR = 'M0 -9L2.2 -2.2L9 0L2.2 2.2L0 9L-2.2 2.2L-9 0L-2.2 -2.2Z';
 const STAR5 = 'M0 -9L2.6 -3.6L8.6 -2.8L4.2 1.4L5.3 7.3L0 4.5L-5.3 7.3L-4.2 1.4L-8.6 -2.8L-2.6 -3.6Z';
 const FLAME = 'M100 252C40 252 14 214 22 168C26 190 38 196 44 186C30 140 52 104 64 78C62 110 72 126 82 122C74 76 92 40 104 8C108 46 128 70 124 116C136 110 142 92 140 70C160 100 172 140 160 180C168 178 176 166 178 150C192 200 164 252 100 252Z';
 const GP_BG: Record<string, [string, string]> = { defi: [MAG, '#5A2A7A'], rage: [ORANGE, '#D22B3A'], panique: ['#5A2A7A', '#2A1548'], impact: [CREAM, SUN], sonne: ['#2BB5FF', '#5A2A7A'], rire: [SUN, ORANGE], blase: [LILAS, '#5A2A7A'] };
-// Gants dorés (série de 21 jours) : la même médaille que sur le combattant au repos (BdFighter), à hauteur de taille.
-const MEDAL = `<svg data-reward="gants" viewBox="-18 -18 36 36" width="34" height="34" style="position:absolute;left:1px;top:83.5px;overflow:visible"><circle r="16" style="fill:${CREAM};stroke:${INK};stroke-width:3"/><circle r="11.5" style="fill:none;stroke:${GOLD};stroke-width:2"/><g transform="translate(-1 1) scale(.5)"><path d="M -12 -13 C 1 -19 19 -14 19 0 C 19 14 4 17 -10 14 Z" style="fill:${GOLD};stroke:${INK};stroke-width:4.5;stroke-linejoin:round"/><path d="M -20 -10 L -11 -11 L -11 11 L -20 10 Z" style="fill:${CREAM};stroke:${INK};stroke-width:4;stroke-linejoin:round"/></g><path d="M11 -17 L12.6 -12.6 L17 -11 L12.6 -9.4 L11 -5 L9.4 -9.4 L5 -11 L9.4 -12.6 Z" style="fill:${GOLD};stroke:${INK};stroke-width:1.4;stroke-linejoin:round"/></svg>`;
 const PARTNER_POSES = ['garde', 'touche', 'ko', 'victoire'];
 const ABORT = Symbol('abort');
 const fl = (c: string, w: number) => `fill:${c};stroke:${INK};stroke-width:${w};stroke-linejoin:round`;
@@ -115,7 +114,13 @@ export function createStage(root: HTMLElement, deps: StageDeps): Stage {
       if (only && !only.includes(name)) continue;
       poses[name] = poseEl(look, name, meta); fig.appendChild(poses[name]);
     }
-    if (look.gold && !only) fig.appendChild(h(MEDAL));
+    if (look.gold && !only) {
+      // Gants dorés (série de 21 jours) : la même paire, au même endroit que sur le combattant au repos (BdFighter).
+      const gloves = image(stickerUrl('gants'), images);
+      gloves.dataset.reward = 'gants';
+      Object.assign(gloves.style, { position: 'absolute', left: `${FW / 2 - 54}px`, top: `${GY - 96}px`, width: '40px', height: '40px', maxWidth: 'none' });
+      fig.appendChild(gloves);
+    }
     return { fig, poses };
   }
   const show = (poses: Record<string, HTMLElement>, name: string) => { for (const [p, e] of Object.entries(poses)) e.classList.toggle('on', p === name); };
@@ -143,8 +148,8 @@ export function createStage(root: HTMLElement, deps: StageDeps): Stage {
   const meta = (F: Fighter, pose = F.pose) => poseFor(F.look.who, pose).meta;
   const swap = (F: Fighter, pose: string) => {
     F.pose = poseFor(F.look.who, pose).pose; show(F.poses, F.pose);
-    const medal = F.fig.querySelector<SVGElement>('[data-reward="gants"]');
-    if (medal) medal.style.visibility = F.pose === 'ko' || F.pose === 'vol' ? 'hidden' : '';
+    const gloves = F.fig.querySelector<HTMLElement>('[data-reward="gants"]');
+    if (gloves) gloves.style.visibility = F.pose === 'ko' || F.pose === 'vol' ? 'hidden' : '';
   };
   const partnerPose = (F: Fighter, pose: string) => { if (F.partner) show(F.partner.poses, F.partner.poses[pose] ? pose : 'garde'); };
   const mvT = (F: Fighter, p: Pt) => `translate(${(p.x * F.dir).toFixed(1)}px,${(-p.y).toFixed(1)}px)`;
@@ -281,7 +286,10 @@ export function createStage(root: HTMLElement, deps: StageDeps): Stage {
   function hurt(r: Run, D: Fighter, n: number, by: 'a' | 'b') {
     CB.onImpact(by);
     partnerPose(D, 'touche'); r.fire(r.wait(700).then(() => partnerPose(D, 'garde')));
-    if (n <= 0) return;
+    if (n > 0) floatDmg(r, D, n);
+  }
+  /** Le nombre de PV perdus, qui s'envole au-dessus de la tête. */
+  function floatDmg(r: Run, D: Fighter, n: number) {
     const p = pt(D, 70, 44), e = put(fxF, h(`<div class="bdx-fx bdx-dmg" style="left:${p.x}px;top:${Math.max(150, p.y)}px"></div>`));
     e.textContent = `−${Math.round(n)}`;
     gone(r, e, r.anim(e, [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-44px)', opacity: 0 }], 1100));
@@ -560,6 +568,40 @@ export function createStage(root: HTMLElement, deps: StageDeps): Stage {
     await recover(r, D);
   }
 
+  /** Uppercut du sport. `lead` : il ouvre la série (le coup du soir suit), les dégâts comptés à l'écran tomberont avec lui. */
+  async function sUppercut(r: Run, A: Fighter, D: Fighter, dmg: number, lead = false) {
+    const near = gap(A, D) - 50;
+    await windup(r, A, 220);
+    sfx('charge'); tremble(r, A, 320); await r.wait(360);
+    sfx('whoosh'); speedLines(r, A.dir, 300, true); ghosts(r, A, near * 0.7, 4);
+    r.fire(r.spin(A, 6, 160));
+    await Promise.all([r.move(A, near * 0.86, 0, 190, EASE.in), r.squash(A, 1.1, 0.84, 190)]);
+    swap(A, 'uppercut'); upright(A); setSq(A, 1.12, 0.82);
+    await Promise.all([r.move(A, near, 34, 80, EASE.snap), r.squash(A, 0.93, 1.14, 80)]);
+    const c = bPt(D, 'head');
+    sfx('crochet'); deps.buzz(45); swap(D, 'touche'); flash(r, 110); sparks(r, c.x, c.y, 9, CYAN); shake(r, 8, 280);
+    if (lead) floatDmg(r, D, dmg); else hurt(r, D, dmg, A.side);
+    r.fire(hitPanel(r, D, A, { text: 'UPPERCUT!', sub: `sport +${dmg} PV`, ms: 520, color: CYAN }));
+    await hitstop(r, 300);
+    crowd('ooh', 0.6);
+    r.fire((async () => { await Promise.all([r.path(A, [[near, 46], [near * 0.7, 0]], 300, 'ease-in-out'), r.squash(A, 1, 1, 200)]); swap(A, 'garde'); await r.move(A, 0, 0, 240); })());
+    // l'adversaire décolle un peu, et se rattrape
+    await Promise.all([r.path(D, [[-14, 44], [-24, 0]], 420, 'ease-in-out'), r.spin(D, -12, 200)]);
+    sfx('thud'); dust(r, bPt(D, 'feet').x, floorY(), 4);
+    await Promise.all([recover(r, D, 260), r.wait(320)]);
+    upright(A);
+  }
+
+  /** Jour off : il dort debout, et son jab part tout seul. */
+  async function sAuto(r: Run, A: Fighter, D: Fighter, dmg: number) {
+    r.fire(pop(r, A, 'dodo', 1.04, 0.95, 400));
+    r.fire(r.wait(300).then(() => zzz(r, A, 3)));
+    await r.wait(900);
+    await gp(r, D, 'blase', 760);
+    sfx('boing');
+    await sJab(r, A, D, dmg);
+  }
+
   async function sCrochet(r: Run, A: Fighter, D: Fighter, dmg: number) {
     sfx('charge'); await windup(r, A, 300);
     tremble(r, A, 760); r.fire(gp(r, A, 'rage', 600)); r.fire(r.wait(140).then(() => gp(r, D, 'panique', 480)));
@@ -780,17 +822,22 @@ export function createStage(root: HTMLElement, deps: StageDeps): Stage {
     if (beat.kind === 'intro') return sIntro(r, A, B);
     if (beat.kind === 'doubleKo') return sDoubleKO(r, A, B);
     const att = beat.by === 'a' ? A : B, def = beat.by === 'a' ? B : A;
+    // Une séance de sport ouvre la série : uppercut d'abord, puis le coup du soir pour le reste des PV.
+    const dmg = beat.dmg - beat.sport;
+    if (beat.sport > 0) await sUppercut(r, att, def, beat.sport, true);
     if (beat.kind === 'ko') {
-      if (beat.blow === 'bide') return sBide(r, att, def, beat.dmg, true);
-      return sKO(r, att, def, beat.dmg, beat.blow === 'super' ? beat.move : false);
+      if (beat.blow === 'bide') return sBide(r, att, def, dmg, true);
+      return sKO(r, att, def, dmg, beat.blow === 'super' ? beat.move : false);
     }
     switch (beat.blow) {
-      case 'bide': return sBide(r, att, def, beat.dmg);
+      case 'bide': return sBide(r, att, def, dmg);
       case 'absent': return sAbsent(r, att, def, beat.late);
-      case 'super': return sSuper(r, att, def, beat.dmg, beat.move);
-      case 'crochet': return sCrochet(r, att, def, beat.dmg);
-      case 'bloque': return sBloque(r, att, def, beat.dmg);
-      default: return sJab(r, att, def, beat.dmg);
+      case 'auto': return sAuto(r, att, def, dmg);
+      case 'uppercut': return sUppercut(r, att, def, dmg);
+      case 'super': return sSuper(r, att, def, dmg, beat.move);
+      case 'crochet': return sCrochet(r, att, def, dmg);
+      case 'bloque': return sBloque(r, att, def, dmg);
+      default: return sJab(r, att, def, dmg);
     }
   }
 

@@ -180,6 +180,16 @@ Ce document rassemble les connaissances (sciences comportementales, gamification
 - Rythme de perte recommandé : environ 0,5 à 1 kg par semaine (NICE), 1 à 2 kg par mois (HAS).
 - Chez les adolescents et les jeunes adultes, surtout les jeunes femmes, une pesée très fréquente est associée à davantage d'inquiétude sur le poids. Pacanowski et al., *Curr Obes Rep* 2015 et *J Nutr Educ Behav* 2015 (Project EAT, études observationnelles).
 
+## 13 bis. Maigrit-on moins vite avec l'âge, ou en restant assis ?
+
+- **La dépense d'énergie baisse un peu avec les années.** L'équation de Mifflin-St Jeor retire environ 5 kcal par jour et par année d'âge. De 20 à 45 ans, cela fait à peu près 125 kcal, soit 6 à 7 % de la dépense de repos. Mifflin et al., *Am J Clin Nutr* 1990 (498 adultes de 19 à 78 ans).
+- **Mais le métabolisme lui-même ne ralentit pas entre 20 et 60 ans.** À masse maigre égale, la dépense totale est stable sur cette période. Ce qui change surtout, c'est le muscle et le mouvement. Pontzer et al., *Science* 2021 (eau doublement marquée).
+- **Dans les essais, les plus âgés perdent souvent plus, pas moins.** Look AHEAD, à quatre ans : −6,2 % chez les plus âgés contre −5,1 % chez les plus jeunes. Même résultat pour les 60 ans et plus dans le *Weight Loss Maintenance Trial*. Ils suivent sans doute mieux le programme : à effort égal, leur avantage ne vient pas de leur corps.
+- **Les journées comptent davantage que l'âge.** Une vie peu active dépense environ 1,2 à 1,55 fois la dépense de repos, une vie très active 1,7 à 1,95 fois. Le travail assis a retiré plus de 100 kcal par jour aux Américains depuis 1960 (142 kcal chez les hommes). Church et al., *PLoS ONE* 2011 (estimation, pas une mesure).
+- **La taille** joue surtout par le poids : une fois la perte exprimée en %, il reste peu d'écart entre grands et petits.
+
+D'où la règle du jeu : un bonus faible pour l'âge, un peu plus fort pour les journées assises, rien pour la taille. Aucune étude ne valide ces chiffres pour un jeu : ce sont des ordres de grandeur, à ajuster.
+
 ---
 
 ## 14. Médicaments GLP-1 (sémaglutide, tirzépatide)

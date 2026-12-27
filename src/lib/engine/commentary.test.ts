@@ -5,15 +5,15 @@ import type { PairingDay, PlayerAttack, SideAttack } from './types';
 const NAMES = { marc: 'Marc', julie: 'Julie', boss: 'Le Bide' };
 
 function member(o: Partial<PlayerAttack> = {}): PlayerAttack {
-  return { weighed: true, late: false, combo: 3, flagged: false, jab: 4, crochet: 0, crochetPct: 0, super: 0, total: 4, blocked: true, gardeUsed: false, ...o };
+  return { weighed: true, late: false, combo: 3, flagged: false, jab: 4, crochet: 0, crochetPct: 0, boost: 0, super: 0, sport: 0, off: false, total: 4, blocked: true, gardeUsed: false, ...o };
 }
 function side(uid: string, o: Partial<PlayerAttack> = {}): SideAttack {
   const m = member(o);
-  return { total: m.total, jab: m.jab, crochet: m.crochet, super: m.super, teamBonus: 0, members: { [uid]: m } };
+  return { total: m.total, jab: m.jab, crochet: m.crochet, super: m.super, sport: m.sport, teamBonus: 0, members: { [uid]: m } };
 }
 const absent = (uid: string, o: Partial<PlayerAttack> = {}) => side(uid, { weighed: false, jab: 0, total: 0, blocked: false, combo: 0, ...o });
 function pairing(a: SideAttack, b: SideAttack, hpBefore = { a: 80, b: 80 }, o: Partial<PairingDay> = {}): PairingDay {
-  return { a: 'marc', b: 'julie', hpBefore, attacks: { a, b }, hpAfter: { a: hpBefore.a - b.total, b: hpBefore.b - a.total }, ko: null, idle: false, fresh: false, kos: { a: 0, b: 0 }, resumes: false, ...o };
+  return { a: 'marc', b: 'julie', hpMax: 100, hpBefore, attacks: { a, b }, hpAfter: { a: hpBefore.a - b.total, b: hpBefore.b - a.total }, ko: null, idle: false, fresh: false, kos: { a: 0, b: 0 }, resumes: false, ...o };
 }
 /** Le bilan appartient-il à cette famille de phrases ? (on compare au gabarit, variables retirées) */
 const TONES = ['bon', 'trash'] as const;
@@ -127,8 +127,28 @@ describe('commentateur : situations', () => {
   });
 
   it('annonce les PV du Bide', () => {
-    const p: PairingDay = { ...pairing(side('marc'), { total: 6.5, jab: 6.5, crochet: 0, super: 0, teamBonus: 0, members: {} }), b: 'boss' };
+    const p: PairingDay = { ...pairing(side('marc'), { total: 6.5, jab: 6.5, crochet: 0, super: 0, sport: 0, teamBonus: 0, members: {} }), b: 'boss' };
     for (const c of all(p)) expect(c.b[0]).toMatch(/7 PV/);
+  });
+
+  it('jour off : le jab part tout seul, et une pesée tardive ne change pas le texte', () => {
+    const off = side('marc', { weighed: false, off: true, combo: 7, jab: 5, total: 5 });
+    const tard = side('marc', { weighed: false, off: true, late: true, combo: 8, jab: 5, total: 5 });
+    const a = all(pairing(off, side('julie')));
+    for (const c of a) { expect(c.a).toHaveLength(1); expect(c.a[0]).toMatch(/5 PV/); expect(c.a[0]).not.toMatch(/séché|absent|retard/i); }
+    expect(all(pairing(tard, side('julie'))).map((c) => c.a)).toEqual(a.map((c) => c.a));
+  });
+
+  it('sport : l’uppercut est annoncé en plus du coup, ou seul quand il n’y a pas eu de pesée', () => {
+    for (const c of all(pairing(side('marc', { sport: 3, total: 7 }), side('julie')))) {
+      expect(c.a).toHaveLength(2);
+      expect(c.a[0]).toMatch(/4 PV/);
+      expect(c.a[1]).toMatch(/uppercut.*3 PV|3 PV.*uppercut/i);
+    }
+    for (const c of all(pairing(absent('marc', { sport: 3, total: 3 }), side('julie')))) {
+      expect(c.a).toHaveLength(1);
+      expect(c.a[0]).toMatch(/uppercut, 3 PV/);
+    }
   });
 
   it('ne se moque jamais du corps : aucune phrase du répertoire n’y touche', () => {
@@ -136,5 +156,19 @@ describe('commentateur : situations', () => {
     for (const l of ALL_LINES) {
       expect(l).not.toMatch(/\b(gros|grosse|gras|grasse|ventre|bide(?!\b)|bouboule|obèse|graisse|bourrelet|kilos? en trop|régime|manger?|bouffe|ration|appétit|frigo|dessert)\b/i);
     }
+  });
+});
+
+describe('commentateur : équipe et jour off', () => {
+  const duo = (a: Partial<PlayerAttack>, b: Partial<PlayerAttack>): SideAttack => ({ ...side('marc', a), teamBonus: 2, members: { marc: member(a), sam: member(b) } });
+  const said = (a: SideAttack) => TONES.flatMap((tone) => ['s1', 's2', 's3', 's4', 's5'].map((seed) => commentary(pairing(a, side('julie')), NAMES, tone, seed, {}))).join(' ');
+  const OFF = { weighed: false, off: true, crochet: 0 };
+
+  it('le bonus d’équipe ne prétend pas que tout le monde s’est pesé quand quelqu’un est en jour off', () => {
+    for (const t of [said(duo({}, OFF)), said(duo(OFF, OFF))]) {
+      expect(t).toMatch(/\+2 PV/);
+      expect(t).not.toMatch(/Tout le monde s’est pesé|au complet sur la balance/);
+    }
+    expect(said(duo({}, {}))).toMatch(/Tout le monde s’est pesé|au complet sur la balance/);
   });
 });

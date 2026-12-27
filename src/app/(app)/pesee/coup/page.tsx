@@ -10,16 +10,20 @@ import { armSuper } from '@/app/actions/battle';
 import { BADGES } from '@/lib/engine/badges';
 import { RULES } from '@/lib/engine/rules';
 import { stageLabel, bmi, bmiView, stepOfStage } from '@/lib/engine/silhouette';
+import { lastBoost } from '@/lib/boost-log';
 import { rewardsFor } from '@/lib/career';
 import { fighterStyle } from '@/lib/look';
 import { personalSeries } from '@/lib/progress';
+import { sportToday } from '@/lib/sport-log';
 import { liveBattles } from '@/lib/weighin';
 import { localDate, now, prettyDate, zonedInstant } from '@/lib/time';
 import { Countdown } from '@/components/Countdown';
 import { Fighter } from '@/components/Fighter';
+import { SportBox } from '@/components/SportBox';
 import { WeightChart } from '@/components/WeightChart';
 import { BmiTarget, chartTarget } from '@/components/BmiTarget';
-import { Burst, Gauge, Icon, RingScene, Ribbon, TopBar } from '@/components/ui';
+import { Burst, Gauge, Icon, RingScene, Ribbon, SectionTitle, Sticker, TopBar } from '@/components/ui';
+import type { StickerName } from '@/lib/art';
 import { CoupFx } from './CoupFx';
 
 export const metadata: Metadata = { title: 'Coup chargé' };
@@ -36,7 +40,7 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
   if (!wi) redirect('/pesee');
   const g = await personalSeries(user.id, today);
   const reward = (await rewardsFor([user.id], at)).get(user.id);
-  const live = await liveBattles(user.id);
+  const [live, sport, help] = await Promise.all([liveBattles(user.id), sportToday(user, at), lastBoost(user.id)]);
   const [from, to] = (sp.transfo ?? '').split('-');
   const transfo = STAGE_K[from] !== undefined && STAGE_K[to] !== undefined ? { from, to } : null;
   const newBadges = (sp.badges ?? '').split(',').map((k) => BADGES.find((x) => x.key === k)).filter((x) => !!x);
@@ -66,8 +70,8 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
       <TopBar back="/pesee" kicker={sp.corrige ? 'PESÉE CORRIGÉE' : 'PESÉE ENREGISTRÉE'} title="Coup chargé" />
       <CoupFx big={big} />
 
-      <RingScene height={300} className="border-b-[5px] border-encre">
-        <div className="absolute left-4 top-4"><Ribbon>{transfo ? 'TRANSFORMATION !' : first?.p ? 'COUP CHARGÉ !' : live.length ? 'ÉCHAUFFEMENT' : 'PESÉE OK'}</Ribbon></div>
+      <RingScene height={330} flame={big ? 2 : 1} voile className="border-b-[5px] border-encre">
+        <div className="absolute left-4 top-4 z-10"><Ribbon>{transfo ? 'TRANSFORMATION !' : first?.p ? 'COUP CHARGÉ !' : live.length ? 'ÉCHAUFFEMENT' : 'PESÉE OK'}</Ribbon></div>
         {transfo && style === 'bd' ? (
           // Combattants dessinés : leur corps ne change pas. La transformation est montrée par deux silhouettes
           // unies (avant → après), calculées comme toujours à partir du poids réel, à côté du combattant qui fête.
@@ -85,9 +89,9 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
           </div>
         ) : (
           <>
-            <div className="absolute bottom-10 left-6"><Fighter cfg={fighterFor(user, g.trend ?? wi.weight, { w: 160, pose: first?.p?.attack.total ? 'punch' : 'guard' }, reward, style)} title={displayName(user)} /></div>
+            <div className="absolute bottom-3 left-1"><div className="bdx-idle" style={{ transformOrigin: '50% 94%' }}><Fighter cfg={fighterFor(user, g.trend ?? wi.weight, { w: 206, pose: first?.p?.attack.total ? 'punch' : 'guard' }, reward, style)} title={displayName(user)} /></div></div>
             {first?.p ? (
-              <div className="absolute right-3 top-16 animate-pop"><Burst text={`${Math.round(total)} PV`} sub="CHARGÉS" color={big ? '#FFD23D' : '#FFF4E3'} /></div>
+              <div className="absolute right-3 top-9 origin-center animate-pop"><Burst text={`${Math.round(total)} PV`} sub="CHARGÉS" color={big ? '#FFD23D' : '#FFF4E3'} /></div>
             ) : null}
           </>
         )}
@@ -95,32 +99,34 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
 
       <section className="flex flex-col gap-4 px-4 py-5">
         {newBadges.map((bd) => (
-          <Link key={bd.key} href="/profil#badges" className="card flex items-center gap-3 bg-soleil p-4 text-encre">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full border-[3px] border-encre bg-creme"><Icon name={bd.icon} size={26} /></span>
+          <Link key={bd.key} href="/profil#badges" className="affiche flex animate-rise items-center gap-3 px-3 py-2.5">
+            <Sticker name={bd.art} size={84} />
             <span className="min-w-0">
-              <span className="block text-[12px] font-bold uppercase tracking-[.14em]">Nouveau badge</span>
-              <span className="block font-display text-[22px] leading-tight">{bd.name}</span>
+              <span className="block text-[12.5px] font-bold">Nouveau badge</span>
+              <span className="block font-display text-[24px] leading-tight">{bd.name}</span>
               <span className="block text-[13px]">{bd.how}</span>
             </span>
           </Link>
         ))}
         {transfo ? (
-          <div className="card flex flex-col gap-1 p-4">
-            <div className="font-display text-[22px] text-soleil">Silhouette {from} → {to} !</div>
+          <div className="affiche flex flex-col gap-1 px-4 py-3">
+            <div className="font-display text-[24px] leading-tight">Silhouette {from} → {to} !</div>
             {stepDone ? (
               <p className="text-[15px] leading-snug">
                 <b>Palier IMC {stepDone} franchi.</b>{' '}
                 {view?.step ? <>Prochain : IMC {view.step.bmi}, à {fmt(view.step.weight)}&nbsp;kg.</> : view && !view.low ? <>Forme équilibrée : l'objectif est maintenant de tenir.</> : null}
               </p>
             ) : null}
-            <p className="text-sm text-lilas">{style === 'bd' ? 'Ta silhouette suit ta tendance réelle.' : 'Ton combattant suit ta tendance réelle.'}{stepDone && live.length ? ' Tes rivaux viennent d\'être prévenus.' : ''}</p>
+            <p className="text-[14px]">{style === 'bd' ? 'Ta silhouette suit ta tendance réelle.' : 'Ton combattant suit ta tendance réelle.'}{stepDone && live.length ? ' Tes rivaux viennent d\'être prévenus.' : ''}</p>
           </div>
         ) : null}
 
+        <SportBox done={sport.row?.kind ?? null} canCancel={sport.canCancel} counts={sport.counts} damage={RULES.SPORT_DAMAGE} />
+
         {cards.map(({ b, p, sup, rivals, rivalsDone }) => (
           <div key={b.id} className="card flex flex-col gap-3 p-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate font-display text-[20px]">{b.name}</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <h2 className="titre min-w-0 max-w-full"><span className="truncate">{b.name}</span></h2>
               <span className="shrink-0 text-[13px] text-lilas">
                 {today < b.startDate ? `début ${prettyDate(b.startDate, false)}`
                   : fightPending(b, today, at) ? <Countdown prefix="verdict dans" target={zonedInstant(today, b.fightTime, b.timezone).getTime()} serverNow={at.getTime()} />
@@ -131,24 +137,25 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
               <p className="text-sm text-lilas">
                 {today < b.startDate
                   ? `Échauffement : tes pesées d'ici le ${prettyDate(b.startDate)} fixent ton poids de départ.`
-                  : `Pesée après l'heure du combat (${b.fightTime}) : pas de coup ce soir, mais ta série continue${p && p.combo > 1 ? ` (combo ×${p.combo})` : ''} et ta tendance est à jour. Demain, pèse-toi avant ${b.fightTime} !`}
+                  : `Pesée après l'heure du combat (${b.fightTime}) : ${p?.attack.off ? 'ton jab est parti tout seul,' : 'pas de coup ce soir, mais'} ta série continue${p && p.combo > 1 ? ` (combo ×${p.combo})` : ''} et ta tendance est à jour. Demain, pèse-toi avant ${b.fightTime} !`}
               </p>
             ) : (
               <>
-                <Line k="JAB" d={`Pesée du jour · combo ×${p.combo}`} v={p.attack.jab} />
-                <Line k="CROCHET" d={p.attack.crochet > 0 ? `Tendance −${fmt(p.attack.crochetPct, 2)} %, nouveau plus bas du round` : p.attack.flagged ? 'Pesée inhabituelle : à confirmer demain' : 'Bloqué : la tendance n’a pas battu ton plus bas du round'} v={p.attack.crochet} dim={p.attack.crochet === 0} />
-                {p.attack.super > 0 ? <Line k="SUPER" d={`« ${user.superMove || 'Le Super Coup'} »`} v={p.attack.super} /> : null}
-                <div className="flex items-center justify-between gap-3 border-t-2 border-prune pt-3">
-                  <div className="flex flex-col gap-1">
-                    <span className="label">Jauge de super</span>
-                    <Gauge value={Math.min(RULES.SUPER_MAX, p.gauge)} />
+                <Line art="jab" k="Jab" d={`Pesée du jour · combo ×${p.combo}`} v={p.attack.jab} />
+                <Line art="crochet" k="Crochet" d={p.attack.crochet > 0 ? `Tendance −${fmt(p.attack.crochetPct, 2)} %, nouveau plus bas du round${p.attack.boost ? `, coup de pouce +${p.attack.boost} %` : ''}` : p.attack.flagged ? 'Pesée inhabituelle : à confirmer demain' : 'Bloqué : la tendance n’a pas battu ton plus bas du round'} v={p.attack.crochet} dim={p.attack.crochet === 0} />
+                {p.attack.sport > 0 ? <Line art="uppercut" k="Uppercut" d="Ta séance de sport" v={p.attack.sport} /> : null}
+                {p.attack.super > 0 ? <Line art="eclair" k="Super" d={`« ${user.superMove || 'Le Super Coup'} »`} v={p.attack.super} /> : null}
+                <div className="flex items-end justify-between gap-3 border-t-2 border-prune pt-3">
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-[13px] text-lilas">Jauge de super</span>
+                    <Gauge value={Math.min(RULES.SUPER_MAX, p.gauge)} max={RULES.SUPER_MAX} />
                   </div>
-                  <div className="text-right text-[13px] text-lilas">Garde : <b className="text-creme">{p.garde}</b>{p.attack.gardeUsed ? <><br />utilisée hier</> : null}</div>
+                  <div className="flex items-center gap-1.5 text-[14px]"><Sticker name="bouclier" size={26} /><span>Gardes <b className="text-soleil">{p.garde}</b>{p.attack.gardeUsed ? <span className="text-lilas"> (une hier)</span> : null}</span></div>
                 </div>
                 {sup.armed ? <Ribbon color="#E8287C">SUPER ARMÉ POUR CE SOIR</Ribbon> : sup.ready ? (
                   <form action={armSuper}>
                     <input type="hidden" name="battleId" value={b.id} />
-                    <button className="btn btn-magenta w-full flex-col gap-0 py-2 text-[20px]">DÉCLENCHER MON SUPER CE SOIR
+                    <button className="btn btn-magenta w-full flex-col gap-0 py-2 text-[18px]">DÉCLENCHER MON SUPER CE SOIR
                       <span className="font-sans text-[13px] font-bold normal-case">« {user.superMove || 'Le Super Coup'} » · +{RULES.SUPER_DAMAGE} PV</span>
                     </button>
                   </form>
@@ -162,14 +169,24 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
           </div>
         ))}
 
-        <div className="card-line flex flex-col gap-1 px-4 py-3">
-          <span className="label">Ta tendance</span>
+        {/* Proposé tant que le joueur n'a pas répondu, même « non merci ». */}
+        {!help ? (
+          <Link href="/profil#coup-de-pouce" className="card-line flex items-center gap-3 px-3 py-2.5">
+            <Sticker name="gants" size={46} />
+            <span className="min-w-0 flex-1 text-[14px] leading-snug"><b>40 ans passés ? Assis toute la journée ?</b> Prends ton coup de pouce : tes crochets cogneront plus fort.</span>
+            <Icon name="back" size={16} className="rotate-180 text-lilas" />
+          </Link>
+        ) : null}
+
+        <div className="mt-2 flex flex-col gap-2.5">
+          <SectionTitle right={<Link href="/profil#courbe" className="-my-3 flex min-h-11 items-center font-bold text-soleil underline">Toute ma courbe</Link>}>Ta tendance</SectionTitle>
+          <div className="card flex flex-col gap-1 p-4">
           <div className="font-sans text-[28px] font-black italic">{g.trend !== null ? `${fmt(g.trend, 2)} kg` : '—'}
-            {delta !== null ? <span className="ml-2 text-[15px] not-italic text-lilas">{delta <= 0 ? '−' : '+'}{fmt(Math.abs(delta), 2)} kg</span> : null}</div>
-          <WeightChart days={g.days} range={30} target={chartTarget(view)} />
+            {delta !== null ? <span className="ml-2 text-[15px] not-italic text-lilas">{Math.abs(delta) < 0.005 ? 'stable' : `${delta < 0 ? '−' : '+'}${fmt(Math.abs(delta), 2)} kg`}</span> : null}</div>
+          <WeightChart days={g.days} target={chartTarget(view)} record={!view || !!view.step} />
           <p className="text-[13px] text-lilas">La balance fait du yo-yo ; ta tendance lisse les écarts.{view ? '' : ` ${stageLabel(bmi(g.trend, user.heightCm))}.`}</p>
-          <Link href="/profil#courbe" className="text-[13px] font-bold text-soleil underline">Voir toute ma courbe</Link>
           {view ? <div className="mt-2 border-t-2 border-prune pt-3"><BmiTarget view={view} start={g.firstWeight} /></div> : null}
+          </div>
         </div>
         {!live.length ? <Link href="/battles/nouvelle" className="btn btn-soleil w-full text-[22px]">LANCER UNE BATTLE</Link> : null}
       </section>
@@ -177,14 +194,15 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
   );
 }
 
-function Line({ k, d, v, dim = false }: { k: string; d: string; v: number; dim?: boolean }) {
+function Line({ art, k, d, v, dim = false }: { art: StickerName; k: string; d: string; v: number; dim?: boolean }) {
   return (
-    <div className={`flex items-center justify-between gap-3 ${dim ? 'opacity-60' : ''}`}>
-      <div className="flex min-w-0 flex-col">
-        <span className="font-display text-[18px] text-soleil">{k}</span>
-        <span className="text-[13px] text-lilas">{d}</span>
+    <div className="flex items-center gap-3">
+      <Sticker name={art} size={46} off={dim} />
+      <div className={`flex min-w-0 flex-1 flex-col ${dim ? 'opacity-75' : ''}`}>
+        <span className="font-display text-[19px] leading-tight">{k}</span>
+        <span className="text-[13px] leading-snug text-lilas">{d}</span>
       </div>
-      <span className="shrink-0 font-sans text-[24px] font-black italic">{Math.round(v)} PV</span>
+      <span className={`shrink-0 font-sans text-[24px] font-black italic ${dim ? 'text-lilas' : 'text-soleil'}`}>{dim ? '0' : `+${Math.round(v)}`}</span>
     </div>
   );
 }
