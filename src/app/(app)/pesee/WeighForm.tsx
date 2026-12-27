@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { submitWeighIn, type WeighState } from '@/app/actions/weigh';
+import { unstable_rethrow } from 'next/navigation';
 import { Icon, Sticker } from '@/components/ui';
 import { play } from '@/lib/sound';
 
@@ -9,6 +10,11 @@ const fmt = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1,
 const clamp = (n: number) => Math.min(350, Math.max(25, Math.round(n * 10) / 10));
 /** Course du gant, de part et d'autre de la dernière pesée (kg) : assez courte pour viser au dixième près. */
 const SPAN = 2;
+
+/** Envoi de la pesée. Sans réseau, il échoue : on le dit sous le formulaire, le chiffre saisi reste en place. */
+async function send(prev: WeighState, form: FormData): Promise<WeighState> {
+  try { return await submitWeighIn(prev, form); } catch (e) { unstable_rethrow(e); return { error: 'Pas de réseau : ta pesée n’est pas partie. Réessaie dans un instant.' }; }
+}
 
 export function WeighForm({ initial, last, existing, rivals, fightTime, late, photoWord, noBattle }: {
   initial: number;
@@ -20,7 +26,7 @@ export function WeighForm({ initial, last, existing, rivals, fightTime, late, ph
   photoWord: string | null;
   noBattle: boolean;
 }) {
-  const [state, action, pending] = useActionState<WeighState, FormData>(submitWeighIn, {});
+  const [state, action, pending] = useActionState<WeighState, FormData>(send, {});
   const [w, setW] = useState(clamp(initial));
   const [text, setText] = useState(fmt(clamp(initial)));
   const [editing, setEditing] = useState(false);
@@ -62,7 +68,7 @@ export function WeighForm({ initial, last, existing, rivals, fightTime, late, ph
               onBlur={() => { setEditing(false); setText(fmt(w)); }}
             />
           ) : (
-            <button type="button" onClick={() => setEditing(true)} className="font-sans text-[66px] font-black italic leading-none text-soleil max-[359px]:text-[52px]" aria-label={`${fmt(w)} kilos, toucher pour saisir`}>
+            <button type="button" onClick={() => setEditing(true)} className={`font-sans font-black italic leading-none text-soleil ${w >= 100 ? 'text-[50px] max-[389px]:text-[41px] max-[359px]:text-[38px] max-[359px]:[&>span]:block' : 'text-[66px] max-[359px]:text-[52px]'}`} aria-label={`${fmt(w)} kilos, toucher pour saisir`}>
               {fmt(w)}<span className="ml-1 text-[22px] not-italic text-lilas">kg</span>
             </button>
           )}
@@ -90,7 +96,7 @@ export function WeighForm({ initial, last, existing, rivals, fightTime, late, ph
 
       {late.length ? (
         <p role="note" className="rounded-xl border-2 border-orange bg-encre px-3 py-2 text-[14px] leading-snug">
-          Le combat du soir est déjà passé pour {late.join(', ')} : pas de coup ce soir, mais cette pesée sauve ta série et met ta tendance à jour.
+          Le combat du soir est déjà passé pour {late.join(', ')} : cette pesée ne frappera pas ce soir, mais elle sauve ta série et met ta tendance à jour.
         </p>
       ) : null}
       {state.error ? <p role="alert" className="text-sm text-[#FF8FA3]">{state.error}</p> : null}

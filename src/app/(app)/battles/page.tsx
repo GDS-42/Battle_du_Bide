@@ -5,7 +5,7 @@ import { requireFighter } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { weighIns } from '@/lib/db/schema';
 import {
-  battleStatus, bossFighter, computeState, fighterFor, fightPending, loadBundle, roundOf, sideMembers, sideName, userBattles, warmupLabel, type Bundle
+  battleStatus, bossFighter, computeState, fighterFor, fightPending, loadBundle, roundOf, sideMembers, sideName, userBattles, warmupLabel, type Bundle, shownWeight, battleToday
 } from '@/lib/battles';
 import { rewardsFor } from '@/lib/career';
 import { roundPairings } from '@/lib/engine/battle';
@@ -37,9 +37,10 @@ export default async function BattlesPage() {
     const bundle = await loadBundle(b.id);
     return bundle ? cardOf(bundle, user.id, at) : null;
   }))).filter((c) => !!c);
-  const look = (bundle: Bundle, m: Bundle['members'][number], extra: Partial<FighterRender> = {}) =>
-    fighterFor(m.user, bundle.weighIns.filter((w) => w.userId === m.userId).at(-1)?.weight, extra, m.userId === user.id ? mine : null, style);
-  const team = (bundle: Bundle, sideId: string) => (sideId === BOSS_ID ? [bossFighter({}, style)] : sideMembers(bundle, sideId).slice(0, 2).map((m) => look(bundle, m)));
+  type Card = (typeof cards)[number];
+  const look = ({ bundle, state, today: day }: Card, m: Bundle['members'][number]) =>
+    fighterFor(m.user, shownWeight(bundle, state, m.userId, day), {}, m.userId === user.id ? mine : null, style);
+  const team = (c: Card, sideId: string) => (sideId === BOSS_ID ? [bossFighter({}, style)] : sideMembers(c.bundle, sideId).slice(0, 2).map((m) => look(c, m)));
 
   const active = cards.filter((c) => c.status === 'active'), warmup = cards.filter((c) => c.status === 'warmup'), finished = cards.filter((c) => c.status === 'finished');
 
@@ -71,9 +72,9 @@ export default async function BattlesPage() {
         {active.length ? (
           <section className="flex flex-col gap-3">
             <SectionTitle>En cours</SectionTitle>
-            {active.map(({ bundle, line, pair, flame, fight }) => {
-              const b = bundle.battle;
-              const sides = pair ? { a: team(bundle, pair.me), b: team(bundle, pair.opp) } : null;
+            {active.map((c) => {
+              const { bundle, line, pair, flame, fight } = c, b = bundle.battle;
+              const sides = pair ? { a: team(c, pair.me), b: team(c, pair.opp) } : null;
               if (sides?.a[0]?.sprite && sides.b[0]?.sprite) sides.b[0] = { ...sides.b[0], sprite: distinctPair(sides.a[0].sprite, sides.b[0].sprite) };
               return (
                 <Link key={b.id} href={`/battles/${b.id}`} className="card block overflow-hidden">
@@ -82,8 +83,8 @@ export default async function BattlesPage() {
                       <>
                         <FaceOff {...sides} w={112} bottom={6} inset={34} />
                         <div className="absolute inset-x-3 top-2.5 grid grid-cols-2 gap-4">
-                          <div><HpBar slim max={pair.max} hp={pair.myHp} label={`Toi : ${pair.myHp} PV`} /><div className="stroke-text mt-0.5 truncate font-display text-[16px]"><span className="text-soleil">{pair.myHp}</span> {sideName(bundle, pair.me)}</div></div>
-                          <div className="text-right"><HpBar slim reverse max={pair.max} hp={pair.oppHp} label={`${sideName(bundle, pair.opp)} : ${pair.oppHp} PV`} /><div className="stroke-text mt-0.5 truncate font-display text-[16px]">{sideName(bundle, pair.opp)} <span className="text-soleil">{pair.oppHp}</span></div></div>
+                          <div><HpBar slim max={pair.max} hp={pair.myHp} label={`Toi : ${pair.myHp} PV`} /><div className="stroke-text mt-0.5 flex gap-1 font-display text-[16px]"><span className="text-soleil">{pair.myHp}</span><span className="min-w-0 truncate">{sideName(bundle, pair.me)}</span></div></div>
+                          <div className="text-right"><HpBar slim reverse max={pair.max} hp={pair.oppHp} label={`${sideName(bundle, pair.opp)} : ${pair.oppHp} PV`} /><div className="stroke-text mt-0.5 flex justify-end gap-1 font-display text-[16px]"><span className="min-w-0 truncate">{sideName(bundle, pair.opp)}</span><span className="text-soleil">{pair.oppHp}</span></div></div>
                         </div>
                       </>
                     ) : null}
@@ -107,11 +108,11 @@ export default async function BattlesPage() {
         {warmup.length ? (
           <section className="flex flex-col gap-3">
             <SectionTitle>Échauffement</SectionTitle>
-            {warmup.map(({ bundle, line }) => (
+            {warmup.map((c) => { const { bundle, line } = c; return (
               <Row key={bundle.battle.id} href={`/battles/${bundle.battle.id}`} title={bundle.battle.name} sub={`${FORMAT[bundle.battle.format]} · ${line}`}>
-                <span className="flex shrink-0 -space-x-4">{bundle.members.slice(0, 3).map((m) => <Portrait key={m.userId} cfg={look(bundle, m)} size={52} />)}</span>
+                <span className="flex shrink-0 -space-x-4">{bundle.members.slice(0, 3).map((m) => <Portrait key={m.userId} cfg={look(c, m)} size={52} />)}</span>
               </Row>
-            ))}
+            ); })}
           </section>
         ) : null}
 
@@ -145,11 +146,11 @@ function Row({ href, title, sub, children }: { href: string; title: string; sub:
 /** Ce que la liste montre d'une battle : son état en une ligne, et le duel du round quand elle est en cours. */
 function cardOf(bundle: Bundle, userId: string, at: Date) {
   const b = bundle.battle, status = battleStatus(b, at);
-  if (status === 'warmup') return { bundle, status, line: warmupLabel(b, at), pair: null, flame: 0, fight: null, won: false };
+  if (status === 'warmup') return { bundle, state: null, today: battleToday(b, at), status, line: warmupLabel(b, at), pair: null, flame: 0, fight: null, won: false };
   const { state, until, today, input } = computeState(bundle, at);
   const me = state.sides.find((s) => s.members.includes(userId))?.id;
   if (status === 'finished') {
-    return { bundle, status, line: state.champion ? `${sideName(bundle, state.champion)} remporte la ceinture` : 'match nul', pair: null, flame: 0, fight: null, won: !!me && state.champion === me };
+    return { bundle, state, today, status, line: state.champion ? `${sideName(bundle, state.champion)} remporte la ceinture` : 'match nul', pair: null, flame: 0, fight: null, won: !!me && state.champion === me };
   }
   const { round } = roundOf(b, today);
   const rank = until ? state.standings.findIndex((s) => s.sideId === me) + 1 : 0;
@@ -163,7 +164,7 @@ function cardOf(bundle: Bundle, userId: string, at: Date) {
     : played ? (played.a === me ? { me, opp: played.b, max, myHp: pv(played.hp.a), oppHp: pv(played.hp.b) } : { me, opp: played.a, max, myHp: pv(played.hp.b), oppHp: pv(played.hp.a) })
     : drawn ? { me, opp: drawn[0] === me ? drawn[1] : drawn[0], max, myHp: max, oppHp: max } : null;
   return {
-    bundle, status, line, pair, flame: ringFlame(input, today).level,
+    bundle, state, today, status, line, pair, flame: ringFlame(input, today).level,
     fight: fightPending(b, today, at) ? zonedInstant(today, b.fightTime, b.timezone).getTime() : null, won: false
   };
 }

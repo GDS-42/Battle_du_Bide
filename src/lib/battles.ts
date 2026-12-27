@@ -114,9 +114,20 @@ export function afterBell(b: Pick<Battle, 'fightTime' | 'timezone'>, date: strin
 }
 
 /**
+ * Le combat où frappe une séance de sport : le premier dont la cloche n'a pas encore sonné. Déclarée la veille du
+ * départ, elle attend le premier combat. Null si elle ne compte pas : avant la veille, ou après la toute dernière cloche.
+ */
+export function sportEvening(b: Pick<Battle, 'fightTime' | 'timezone' | 'startDate' | 'rounds'>, s: { date: string; createdAt: Date }): string | null {
+  if (s.date < addDays(b.startDate, -1)) return null;
+  let d = s.date < b.startDate ? b.startDate : s.date;
+  while (d <= battleEndDate(b) && afterBell(b, d, s.createdAt)) d = addDays(d, 1);
+  return d <= battleEndDate(b) ? d : null;
+}
+
+/**
  * Entrée du moteur. Une pesée faite après l'heure du combat est marquée « tardive » : elle ne donne
  * pas de coup ce soir-là (le combat déjà révélé ne change pas), mais compte pour la série et la tendance.
- * Une séance de sport déclarée après la cloche compte, elle, au combat du lendemain : elle n'est jamais perdue.
+ * Une séance de sport déclarée après la cloche compte, elle, au combat suivant (voir `sportEvening`).
  */
 export function engineInput(bundle: Bundle): EngineInput {
   const b = bundle.battle;
@@ -128,7 +139,7 @@ export function engineInput(bundle: Bundle): EngineInput {
       late: w.date >= b.startDate && w.date <= end && afterBell(b, w.date, w.createdAt)
     })),
     supers: bundle.supers.map((s) => ({ userId: s.userId, date: s.date })),
-    sports: bundle.sports.map((s) => ({ userId: s.userId, date: afterBell(b, s.date, s.createdAt) ? addDays(s.date, 1) : s.date }))
+    sports: bundle.sports.flatMap((s) => { const date = sportEvening(b, s); return date ? [{ userId: s.userId, date }] : []; })
   };
 }
 
@@ -165,6 +176,14 @@ export function sideMembers(bundle: Bundle, sideId: string): MemberRow[] {
 }
 
 export const BOSS_FIGHTER: FighterRender = { k: 1, base: 'A', skin: 'cacao', outfit: 'catch', mask: true, main: '#5A2A7A', trim: '#FFD23D' };
+
+/**
+ * Poids d'où l'on tire la corpulence montrée aux autres : la tendance des combats révélés, sinon la dernière pesée
+ * d'avant `today`. Jamais celle du jour : elle est secrète jusqu'à la cloche.
+ */
+export function shownWeight(bundle: Bundle, state: BattleState | null, userId: string, today: string): number | null {
+  return state?.players[userId]?.trend ?? bundle.weighIns.filter((w) => w.userId === userId && w.date < today).at(-1)?.weight ?? null;
+}
 
 /** Le Bide, dans le dessin demandé. */
 export function bossFighter(extra: Partial<FighterRender> = {}, style: LookStyle = 'svg'): FighterRender {

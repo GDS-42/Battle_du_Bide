@@ -122,7 +122,7 @@ export function InstallPrompt() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-encre/70" role="dialog" aria-modal="true" aria-labelledby="install-title">
-      <div className="feuille flex animate-rise flex-col gap-4">
+      <div className="feuille feuille-corps flex animate-rise flex-col gap-4">
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/96" alt="" width={64} height={64} className="-rotate-3 rounded-2xl border-[3px] border-encre shadow-[0_4px_0_#140A22]" />

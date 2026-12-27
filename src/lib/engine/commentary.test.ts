@@ -158,3 +158,17 @@ describe('commentateur : situations', () => {
     }
   });
 });
+
+describe('commentateur : équipe et jour off', () => {
+  const duo = (a: Partial<PlayerAttack>, b: Partial<PlayerAttack>): SideAttack => ({ ...side('marc', a), teamBonus: 2, members: { marc: member(a), sam: member(b) } });
+  const said = (a: SideAttack) => TONES.flatMap((tone) => ['s1', 's2', 's3', 's4', 's5'].map((seed) => commentary(pairing(a, side('julie')), NAMES, tone, seed, {}))).join(' ');
+  const OFF = { weighed: false, off: true, crochet: 0 };
+
+  it('le bonus d’équipe ne prétend pas que tout le monde s’est pesé quand quelqu’un est en jour off', () => {
+    for (const t of [said(duo({}, OFF)), said(duo(OFF, OFF))]) {
+      expect(t).toMatch(/\+2 PV/);
+      expect(t).not.toMatch(/Tout le monde s’est pesé|au complet sur la balance/);
+    }
+    expect(said(duo({}, {}))).toMatch(/Tout le monde s’est pesé|au complet sur la balance/);
+  });
+});

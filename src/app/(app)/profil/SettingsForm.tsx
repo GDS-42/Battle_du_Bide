@@ -20,7 +20,11 @@ export function SettingsForm({ weighTime, notifyOn, timezone, vapidKey, pushDevi
   }, [pushDevices, timezone]);
 
   return (
-    <form action={action} className="card flex flex-col gap-1 px-4 pb-4 pt-2">
+    <div className="card px-4 pb-4 pt-2">
+    {/* Hors du formulaire : ce réglage reste sur l'appareil et prend effet tout de suite. Dedans, « Enregistrer » le rallumait à l'écran. */}
+    <Switch title="Sons du ring" sub="cloche, coups et public" checked={sound}
+      onChange={(e) => { const v = e.target.checked; setSound(v); setSoundOn(v); if (v) play('cloche', true); }} />
+    <form action={action} className="flex flex-col gap-1 border-t-2 border-prune/60">
       <input type="hidden" name="timezone" value={tz} />
       <label className={ROW}>
         <Line title="Heure de pesée" sub="ton rappel du matin" />
@@ -28,7 +32,7 @@ export function SettingsForm({ weighTime, notifyOn, timezone, vapidKey, pushDevi
       </label>
       <Switch name="notifyOn" defaultChecked={notifyOn} title="Notifications" sub="rappel, combat prêt, série en danger" />
       {/* L'activation sur l'appareil reste toujours visible : sans elle, l'interrupteur du dessus n'envoie rien. */}
-      <div className="border-b-2 border-prune/60 py-2.5 text-[13.5px] leading-snug">
+      <div className="py-2.5 text-[13.5px] leading-snug">
         {!vapidKey ? <p className="text-lilas">Les notifications ne sont pas configurées sur ce serveur.</p>
           : push === 'ok' ? <p className="flex items-center gap-2 text-neon"><Icon name="bell" size={18} /> Notifications actives sur cet appareil.</p>
           : push === 'unsupported' ? <p className="text-lilas">Sur iPhone : ajoute l'app à l'écran d'accueil (Partager → Sur l'écran d'accueil) pour recevoir les notifications.</p>
@@ -39,13 +43,11 @@ export function SettingsForm({ weighTime, notifyOn, timezone, vapidKey, pushDevi
           )}
         {push === 'ko' ? <p role="alert" className="mt-2 text-[#FF8FA3]">Permission refusée : autorise les notifications dans les réglages du navigateur.</p> : null}
       </div>
-      <Switch title="Sons du ring" sub="cloche, coups et public" checked={sound}
-        onChange={(e) => { const v = e.target.checked; setSound(v); setSoundOn(v); if (v) play('cloche', true); }} />
-
       {state.error ? <p role="alert" className="text-sm text-[#FF8FA3]">{state.error}</p> : null}
       {state.ok ? <p role="status" className="text-sm text-neon">Réglages enregistrés.</p> : null}
       <button className="btn btn-violet mt-2 min-h-12 text-base" disabled={pending}>{pending ? 'Enregistrement…' : 'Enregistrer'}</button>
     </form>
+    </div>
   );
 }
 

@@ -271,7 +271,7 @@ function Badge({ badge, tilt }: { badge: BadgeState; tilt: number }) {
         <span className="sr-only">{earned ? ', obtenu' : counted ? `, à débloquer : ${doneOf(badge)} sur ${def.goal}${unitOf(def)}` : ', à débloquer'}</span>
       </button>
       <p id={`${id}-how`} className="hidden pt-1 text-center text-[12px] leading-tight text-lilas not-supports-[selector(:popover-open)]:block">{def.how}</p>
-      <div id={id} popover="auto" role="dialog" aria-labelledby={`${id}-name`} className="feuille animate-rise not-supports-[selector(:popover-open)]:hidden">
+      <div id={id} popover="auto" role="dialog" aria-labelledby={`${id}-name`} className="feuille feuille-corps animate-rise not-supports-[selector(:popover-open)]:hidden">
         <div className="relative flex flex-col items-center gap-2 pb-2 text-center">
           <button type="button" popoverTarget={id} popoverTargetAction="hide" aria-label="Fermer" className="pill absolute right-0 top-0 size-11 px-0 text-[18px]">×</button>
           <Sticker name={def.art} size={150} off={!earned} />

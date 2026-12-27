@@ -25,8 +25,7 @@ export default async function PeseePage() {
   const today = localDate(at, user.timezone);
   const [existing] = await db.select().from(weighIns).where(and(eq(weighIns.userId, user.id), eq(weighIns.date, today))).limit(1);
   const [prev] = await db.select().from(weighIns).where(and(eq(weighIns.userId, user.id), lt(weighIns.date, today))).orderBy(desc(weighIns.date)).limit(1);
-  const live = await liveBattles(user.id);
-  const sport = await sportToday(user, at, live);
+  const [live, sport] = await Promise.all([liveBattles(user.id), sportToday(user, at)]);
 
   // Contexte des battles du jour : rivaux déjà pesés, heure du combat, photo demandée ?
   const rivals: string[] = [];
@@ -61,7 +60,7 @@ export default async function PeseePage() {
       <RingScene place="vestiaire" height={228} className="border-b-[5px] border-encre">
         <div className="absolute -bottom-2 left-0"><div className="bdx-idle" style={{ transformOrigin: '50% 94%' }}><Fighter cfg={fighter} /></div></div>
         <div className="bulle absolute left-[44%] right-4 top-8 py-2.5">
-          <span className="block font-display text-[21px] leading-[1.1]">{locked ? <>C’est fait, {displayName(user)} !</> : existing ? 'Une erreur ? On corrige.' : <>Ton coup t’attend, {displayName(user)} !</>}</span>
+          <span className="block break-words font-display text-[21px] leading-[1.1]">{locked ? <>C’est fait, {displayName(user)} !</> : existing ? 'Une erreur ? On corrige.' : <>Ton coup t’attend, {displayName(user)} !</>}</span>
           <span className="mt-1 block text-[13.5px] leading-snug">
             {locked ? 'Reviens demain matin.'
               : existing ? 'Possible pendant 10 minutes.'

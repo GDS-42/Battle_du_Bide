@@ -30,7 +30,7 @@ export function Icon({ name, size = 22, className = '' }: { name: keyof typeof I
 }
 
 /** Icônes à forme fermée : un aplat léger de leur couleur leur donne du corps. */
-const DUO = new Set<string>(['help', 'user', 'lock', 'fire', 'zap', 'laugh', 'glove', 'mic', 'bell', 'trophy', 'calendar', 'clock', 'coins', 'camera']);
+const DUO = new Set<string>(['help', 'user', 'lock', 'fire', 'zap', 'laugh', 'glove', 'bell', 'calendar', 'clock', 'camera']);
 
 const ICONS = {
   help: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4" /><path d="M12 17h.01" /></>,
@@ -44,13 +44,10 @@ const ICONS = {
   zap: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />,
   laugh: <><circle cx="12" cy="12" r="9" /><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5" /><path d="M8.5 9.5h2M13.5 9.5h2" /></>,
   glove: <><path d="M8.5 16.5V11H7a3 3 0 0 1 0-6h1.4A5 5 0 0 1 12 3.5h2.5A5 5 0 0 1 19.5 8.500V11a5 5 0 0 1-2 4v1.500z" /><path d="M8.5 11h3.2" /><path d="M8 20.500h10" /></>,
-  mic: <><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></>,
   play: <path d="M8 5v14l11-7z" style={{ fill: 'currentColor' }} />,
   bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
-  trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3" /><path d="M12 13v4M9 21h6M10 17h4" /></>,
   calendar: <><path d="M4 6h16v14H4z" /><path d="M4 10h16" /><path d="M8 3v4M16 3v4" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
-  coins: <><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" /><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" /></>,
   share: <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></>,
   sound: <><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></>,
   mute: <><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M17 9l4 6M21 9l-4 6" /></>,

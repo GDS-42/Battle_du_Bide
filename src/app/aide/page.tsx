@@ -239,7 +239,7 @@ export default async function AidePage() {
             <Format art="gants" k="Duel">Un contre un, chaque soir.</Format>
             <Format art="coupe" k="Tournoi">De 3 à 8 joueurs, un adversaire différent chaque semaine.</Format>
             <Format art="masque" k="Équipes de 2">
-              Une barre de vie commune. Vos dégâts, c'est la moyenne des deux, +{pv(RULES.TEAM_BONUS)} si vous vous êtes pesés tous les deux.
+              Une barre de vie commune. Vos dégâts, c'est la moyenne des deux, +{pv(RULES.TEAM_BONUS)} si personne ne manque à l'appel (pesé, ou en jour off).
             </Format>
           </div>
           <div className="flex items-start gap-3">

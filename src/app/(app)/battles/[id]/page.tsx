@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { appUrl, requireFighter } from '@/lib/auth';
 import {
   bossFighter, battleStatus, computeState, displayName, endDateOf, fighterFor, fightPending, loadBundle, previewFor, recentFeed,
-  roundOf, sideMembers, sideName, superState, warmupLabel
+  roundOf, sideMembers, sideName, superState, warmupLabel, shownWeight, afterBell
 } from '@/lib/battles';
 import { beltHeld, roundPairings } from '@/lib/engine/battle';
 import { FLAME_DECOR, ringFlame } from '@/lib/engine/flame';
@@ -74,12 +74,13 @@ export default async function RingPage({ params, searchParams }: { params: Promi
   const preview = inBattle ? previewFor(bundle, user.id, today) : null;
   const yesterday = inBattle ? previewFor(bundle, user.id, addDays(today, -1)) : null;
   const off = offStatus(preview, yesterday?.combo ?? 0);
-  const sport = await sportToday(user, at);
+  // Ma série et mes gardes telles qu'elles sont maintenant : tant que la journée n'est pas jouée, rien n'est perdu.
+  const mine0 = (preview && !preview.attack.weighed && !preview.attack.late && !afterBell(b, today, at) ? yesterday : preview) ?? me;
+  const sport = await sportToday(user, at, id);
   const { armed: superArmed, ready: superReady } = superState(bundle, user.id, at);
-  const trendOf = (uid: string) => state.players[uid]?.trend ?? bundle.weighIns.filter((w) => w.userId === uid).at(-1)?.weight ?? null;
   // Récompenses portées par les combattants : gants dorés (série de 21 jours), ceinture de champion
   const rewards = await rewardsFor(bundle.members.map((m) => m.userId), at);
-  const lookOf = (m: (typeof bundle.members)[number], extra: Partial<FighterRender> = {}) => fighterFor(m.user, trendOf(m.userId), extra, rewards.get(m.userId), style);
+  const lookOf = (m: (typeof bundle.members)[number], extra: Partial<FighterRender> = {}) => fighterFor(m.user, shownWeight(bundle, state, m.userId, today), extra, rewards.get(m.userId), style);
   const teamOf = (sideId: string, pose?: string): FighterRender[] => {
     const extra = pose ? { spritePose: pose } : {};
     return sideId === BOSS_ID ? [bossFighter(extra, style)] : sideMembers(bundle, sideId).slice(0, 2).map((m) => lookOf(m, extra));
@@ -259,8 +260,8 @@ export default async function RingPage({ params, searchParams }: { params: Promi
               )}
               {inBattle ? (
                 <div className="flex items-center gap-4 border-t-2 border-prune pt-2.5 text-[14px]">
-                  <span className="flex items-center gap-1.5"><Sticker name="flamme" size={24} />Combo <b className="text-soleil">×{preview?.combo ?? me?.combo ?? 0}</b></span>
-                  <span className="flex items-center gap-1.5"><Sticker name="bouclier" size={24} />Gardes <b className="text-soleil">{preview?.garde ?? me?.garde ?? 0}</b></span>
+                  <span className="flex items-center gap-1.5"><Sticker name="flamme" size={24} />Combo <b className="text-soleil">×{mine0?.combo ?? 0}</b></span>
+                  <span className="flex items-center gap-1.5"><Sticker name="bouclier" size={24} />Gardes <b className="text-soleil">{mine0?.garde ?? 0}</b></span>
                   <Link href="/aide#jours-off" className="-my-1 ml-auto grid size-11 shrink-0 place-items-center text-lilas" aria-label="Jours off, combo et gardes : comment ça marche ?"><Icon name="help" size={20} /></Link>
                 </div>
               ) : null}
@@ -280,15 +281,15 @@ export default async function RingPage({ params, searchParams }: { params: Promi
                 <span className="grid size-12 shrink-0 place-items-center rounded-full border-[3px] border-encre bg-magenta text-white shadow-[0_3px_0_#140A22]"><Icon name="play" /></span>
               </Link>
               {evenings.length ? (
-                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1.5" role="list" aria-label="Combats précédents">
+                <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1.5" aria-label="Combats précédents">
                   {evenings.map((e) => (
-                    <Link key={e.date} role="listitem" href={`/battles/${id}/combat/${e.date}`}
+                    <li key={e.date} className="shrink-0"><Link href={`/battles/${id}/combat/${e.date}`}
                       className={`flex min-w-[84px] shrink-0 flex-col items-center rounded-2xl border-[3px] border-encre px-2 py-1.5 text-center ${e.tone === 'win' ? 'bg-soleil text-encre' : e.tone === 'loss' ? 'bg-[#4A2A78]' : 'bg-violet-2'}`}>
                       <span className="text-[12px] font-bold opacity-80">{shortDay(e.date)}</span>
                       <span className="font-sans text-[19px] font-black italic leading-tight" aria-label={`${e.dealt} PV infligés, ${e.taken} encaissés`}>{e.ko ? 'K.O.' : `${e.dealt}–${e.taken}`}</span>
-                    </Link>
+                    </Link></li>
                   ))}
-                </div>
+                </ul>
               ) : null}
             </section>
           ) : null}
@@ -306,7 +307,7 @@ export default async function RingPage({ params, searchParams }: { params: Promi
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-display text-[18px] leading-tight">{displayName(m.user)}{m.user.nickname ? <span className="text-lilas"> « {m.user.nickname} »</span> : null}</div>
                       <div className="text-[13px] leading-snug text-lilas">
-                        {p?.startWeight ? <>{trendLabel(p.lossPct)}{!pudique && p.trend ? ` · ${fmt(p.trend)} kg` : ''}{status === 'finished' ? ` · meilleur combo ×${p.bestCombo}` : ` · combo ×${mine ? preview?.combo ?? p.combo : p.combo}`}</> : 'pas encore de pesée'}
+                        {p?.startWeight ? <>{trendLabel(p.lossPct)}{!pudique && p.trend ? ` · ${fmt(p.trend)} kg` : ''}{status === 'finished' ? ` · meilleur combo ×${p.bestCombo}` : ` · combo ×${mine ? mine0?.combo ?? p.combo : p.combo}`}</> : 'pas encore de pesée'}
                         {b.format === 'equipes' ? ` · ${b.teamNames?.[String(m.team ?? 1)] ?? `Équipe ${m.team}`}` : ''}
                       </div>
                     </div>
@@ -356,7 +357,7 @@ export default async function RingPage({ params, searchParams }: { params: Promi
                     <tbody>
                       {state.standings.map((s, i) => (
                         <tr key={s.sideId} className={`border-t-2 border-prune/60 ${s.sideId === mySide?.id ? 'text-soleil' : ''}`}>
-                          <td className="py-2 pl-2 pr-1 font-display">{i < 3 ? <Sticker name={(['or', 'argent', 'bronze'] as const)[i]} size={30} /> : <span className="grid w-[30px] place-items-center">{i + 1}</span>}<span className="sr-only">{i + 1}</span></td><td className="py-2 font-bold">{sideName(bundle, s.sideId)}</td>
+                          <td className="py-2 pl-2 pr-1 font-display">{i < 3 ? <Sticker name={(['or', 'argent', 'bronze'] as const)[i]} size={30} /> : <span aria-hidden className="grid w-[30px] place-items-center">{i + 1}</span>}<span className="sr-only">{i + 1}</span></td><td className="py-2 font-bold">{sideName(bundle, s.sideId)}</td>
                           <td className="py-2 text-center">{s.wins}</td><td className="py-2 text-center">{s.losses}</td><td className="py-2 text-center">{s.draws}</td><td className="py-2 pr-3 text-right">{Math.round(s.damageDealt)}</td>
                         </tr>
                       ))}

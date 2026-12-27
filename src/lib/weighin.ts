@@ -3,8 +3,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { and, eq } from 'drizzle-orm';
 import { db } from './db';
-import { battleMembers, battles, feed, weighIns, type User, type WeighIn } from './db/schema';
-import { battleStatus, displayName, endDateOf, loadBundle, settleStart, wordOfDay } from './battles';
+import { feed, weighIns, type User, type WeighIn } from './db/schema';
+import { battleStatus, displayName, endDateOf, loadBundle, userBattles, wordOfDay } from './battles';
 import { rivalsOn } from './engine/battle';
 import { sendOnce } from './push';
 import { bmi, stageIndex } from './engine/silhouette';
@@ -22,11 +22,8 @@ export type WeighResult =
 
 /** Battles en cours (ou en échauffement) du joueur. */
 export async function liveBattles(userId: string) {
-  const rows = await db.select({ b: battles }).from(battleMembers).innerJoin(battles, eq(battles.id, battleMembers.battleId))
-    .where(eq(battleMembers.userId, userId));
   const at = now();
-  const list = await Promise.all(rows.map((r) => settleStart(r.b)));
-  return list.filter((b) => battleStatus(b, at) !== 'finished');
+  return (await userBattles(userId)).filter((b) => battleStatus(b, at) !== 'finished');
 }
 
 /**
@@ -40,8 +37,10 @@ export async function recordWeighIn(user: User, input: { weight: number; comment
   }
   const at = now();
   const date = localDate(at, user.timezone);
-  const live = await liveBattles(user.id);
-  const fightsToday = live.filter((b) => date >= b.startDate && date <= endDateOf(b)).map((b) => ({ b, at: zonedInstant(date, b.fightTime, b.timezone) }));
+  const all = await userBattles(user.id);
+  const live = all.filter((b) => battleStatus(b, at) !== 'finished');
+  // Toutes les battles, même celle dont le dernier combat vient d'être joué : lui non plus ne doit plus changer.
+  const fightsToday = all.filter((b) => date >= b.startDate && date <= endDateOf(b)).map((b) => ({ b, at: zonedInstant(date, b.fightTime, b.timezone) }));
   const lateFor = fightsToday.filter((f) => at >= f.at).map((f) => f.b.name);
 
   const before = await personalSeries(user.id, date);

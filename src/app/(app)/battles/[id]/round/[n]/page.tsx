@@ -78,9 +78,9 @@ export default async function RoundPage({ params }: { params: Promise<{ id: stri
               <HpBar max={r.hpMax} hp={r.hp.opp} reverse label={`${opp} : ${r.hp.opp} PV`} />
             </div>
             <div className="stroke-text mt-2 flex items-baseline justify-between gap-2 font-display text-[20px] leading-none">
-              <span className="min-w-0 truncate"><span className="font-sans text-[25px] font-black italic text-soleil">{r.hp.me}</span> {me}</span>
+              <span className="flex min-w-0 items-baseline gap-1.5"><span className="font-sans text-[25px] font-black italic text-soleil">{r.hp.me}</span><span className="min-w-0 truncate">{me}</span></span>
               {koScore ? <span className="shrink-0 text-[16px] text-soleil" aria-label={`K.O. marqués dans le round : ${me} ${r.kos.me}, ${opp} ${r.kos.opp}`}>{koScore}</span> : null}
-              <span className="min-w-0 truncate text-right">{opp} <span className="font-sans text-[25px] font-black italic text-soleil">{r.hp.opp}</span></span>
+              <span className="flex min-w-0 items-baseline justify-end gap-1.5"><span className="min-w-0 truncate">{opp}</span><span className="font-sans text-[25px] font-black italic text-soleil">{r.hp.opp}</span></span>
             </div>
           </div>
         </RingScene>
@@ -145,7 +145,7 @@ export default async function RoundPage({ params }: { params: Promise<{ id: stri
               {r.supers ? <Moment art="eclair" title={user.superMove ? `« ${user.superMove} »` : 'Super déclenché'}>Ton super est parti {r.supers > 1 ? `${r.supers} fois` : 'une fois'}. Les cordes en tremblent encore.</Moment> : null}
               {r.sports ? <Moment art="uppercut" title={plural(r.sports, 'séance') + ' de sport'}>+{r.sports * RULES.SPORT_DAMAGE} PV glissés dans tes gants.</Moment> : null}
               {r.off ? <Moment art="hamac" title={`${r.off} jour${r.off > 1 ? 's' : ''} off`}>Ton jab est parti tout seul, comme un grand.</Moment> : null}
-              {r.late ? <Moment art="reveil" title={`${plural(r.late, 'pesée')} après la cloche`}>Pas de coup {r.late > 1 ? 'ces soirs-là' : 'ce soir-là'}, mais ta série a tenu.</Moment> : null}
+              {r.late ? <Moment art="reveil" title={`${plural(r.late, 'pesée')} après la cloche`}>Trop tard pour frapper plein pot, mais ta série a tenu.</Moment> : null}
             </ul>
           ) : null}
         </section>

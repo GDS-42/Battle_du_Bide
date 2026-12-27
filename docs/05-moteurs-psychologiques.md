@@ -65,7 +65,7 @@ Chaque famille de la partie 3 suit le même plan : **le mécanisme** (ce que dit
 | Combo, paliers à 7 et 21 jours, jauge de super | Formation d'habitude, gradient de but | Psychologie, comportement du consommateur | Lally et al., 2010 ; Kivetz et al., 2006 | 🟡 Plausible | [3.4](#34-lhabitude) |
 | Jours off, garde, pesée tardive qui sauve la série | Série réparable, effet « foutu pour foutu » | Comportement du consommateur | Silverman & Barasch, 2023 ; Herman & Mack, 1975 | 🟡 Plausible | [3.4](#34-lhabitude) |
 | Duel, y compris en tournoi | Comparaison sociale, rivalité, effet N | Psychologie sociale | Patel et al., 2019 (STEP UP) ; Garcia & Tor, 2009 | 🟢 Établi pour l'activité physique | [3.5](#35-les-autres) |
-| Équipes de 2, bonus si les deux se pèsent | Effet Köhler, appartenance au groupe | Psychologie sociale | Hertel, Kerr & Messé, 2000 ; Tajfel et al., 1971 | 🟡 Plausible | [3.5](#35-les-autres) |
+| Équipes de 2, bonus si personne ne manque à l'appel | Effet Köhler, appartenance au groupe | Psychologie sociale | Hertel, Kerr & Messé, 2000 ; Tajfel et al., 1971 | 🟡 Plausible | [3.5](#35-les-autres) |
 | « Ton rival s'est pesé », coup de coude, liste de ceux qui se sont pesés | Norme descriptive, déclencheur social | Psychologie sociale | Cialdini, Reno & Kallgren, 1990 | 🟡 Plausible | [3.5](#35-les-autres) |
 | Flamme du ring : série commune, décor qui s'embellit par paliers | Objectif commun où chacun est indispensable, gradient de but | Psychologie sociale, comportement du consommateur | Hertel, Kerr & Messé, 2000 ; Patel et al., 2019 (STEP UP) ; Kivetz et al., 2006 | 🟠 Pari | [3.5](#35-les-autres) |
 | Gage, cagnotte déclarative | Dispositif d'engagement | Économie comportementale | Bryan, Karlan & Nelson, 2010 ; Kullgren et al., 2013 | 🟡 Plausible | [3.6](#36-lengagement) |
@@ -191,7 +191,7 @@ Les essais de santé vont dans le même sens :
 **Dans le jeu.**
 
 - **Le duel est l'unité de base**, même en tournoi : chaque round oppose deux camps, et l'adversaire change au round suivant. Peu de concurrents, des affrontements répétés, des scores serrés : les ingrédients de la rivalité.
-- **Les équipes de 2** : le score est la moyenne des deux membres, avec 2 PV de bonus si les deux se sont pesés. Chacun est indispensable à l'autre.
+- **Les équipes de 2** : le score est la moyenne des deux membres, avec 2 PV de bonus si personne ne manque à l'appel (pesé, ou en jour off). Chacun est indispensable à l'autre.
 - **On voit qui s'est pesé.** Une notification part quand l'adversaire du round vient de se peser, et un coup de coude peut être envoyé une fois par jour à un rival en retard.
 - **La flamme du ring** : une série commune, qui compte les jours d'affilée où tous les joueurs se sont pesés, rivaux compris. Chacun y est indispensable, comme dans l'effet Köhler ou dans le bras « collaboration » de STEP UP. À 7, 14 et 30 jours, le décor du ring s'embellit : toujours un palier proche ([3.4](#34-lhabitude)). Un absent remet le compteur à zéro, mais le décor gagné reste acquis, et aucun message ne désigne celui qui a éteint la flamme.
 - **Le fil du ring et les réactions** donnent un public au combat.

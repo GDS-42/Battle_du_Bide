@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState, useTransition } from 'react';
+import { unstable_rethrow } from 'next/navigation';
 import { cancelSport, logSport } from '@/app/actions/sport';
 import { SPORT_KINDS, SPORT_MIN_MINUTES, SPORTS, type SportKind } from '@/lib/sport';
 import { Icon, Sticker } from './ui';
@@ -13,18 +14,25 @@ export function SportBox({ done, canCancel, counts, damage, tile = false }: { do
   const sheet = useRef<HTMLDialogElement>(null);
   const [busy, start] = useTransition();
   const [picked, setPicked] = useState<SportKind | null>(null);
+  const [failed, setFailed] = useState(false);
   const when = counts === 'soir' ? 'ce soir' : counts === 'demain' ? 'demain soir' : null;
   const open = () => sheet.current?.showModal();
   const close = () => sheet.current?.close();
 
-  const log = (kind: SportKind) => start(async () => {
+  // Sans réseau, l'envoi échoue : on le dit dans la feuille, l'écran reste en place.
+  const send = (job: () => Promise<void>) => {
+    setFailed(false);
+    start(async () => {
+      try { await job(); close(); } catch (e) { unstable_rethrow(e); setFailed(true); }
+      setPicked(null);
+    });
+  };
+  const log = (kind: SportKind) => {
     setPicked(kind);
     const f = new FormData();
     f.set('kind', kind);
-    await logSport(f);
-    close();
-    setPicked(null);
-  });
+    send(() => logSport(f));
+  };
 
   const gain = when ? `+${damage} PV ${when}` : 'compte pour tes badges';
   return (
@@ -49,7 +57,7 @@ export function SportBox({ done, canCancel, counts, damage, tile = false }: { do
       )}
 
       <dialog ref={sheet} className="feuille" aria-label="Sport du jour" onClick={(e) => { if (e.target === sheet.current) close(); }}>
-        <div className="flex flex-col gap-3">
+        <div className="feuille-corps flex flex-col gap-3">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="font-display text-[24px] leading-tight">{done ? 'Séance du jour' : 'Tu as fait quoi ?'}</div>
@@ -61,7 +69,7 @@ export function SportBox({ done, canCancel, counts, damage, tile = false }: { do
           </div>
           {done ? (
             canCancel
-              ? <button type="button" disabled={busy} onClick={() => start(async () => { await cancelSport(); close(); })} className="btn btn-ghost w-full text-base">Retirer cette séance</button>
+              ? <button type="button" disabled={busy} onClick={() => send(cancelSport)} className="btn btn-ghost w-full text-base">Retirer cette séance</button>
               : <p className="text-[14px] text-lilas">Un combat l’a déjà jouée : elle est acquise.</p>
           ) : (
             <div className="grid grid-cols-4 gap-2">
@@ -74,6 +82,7 @@ export function SportBox({ done, canCancel, counts, damage, tile = false }: { do
               ))}
             </div>
           )}
+          {failed ? <p role="alert" className="text-[14px] text-[#FF8FA3]">Pas de réseau : rien n’a été envoyé. Réessaie dans un instant.</p> : null}
         </div>
       </dialog>
     </>

@@ -39,8 +39,7 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
   if (!wi) redirect('/pesee');
   const g = await personalSeries(user.id, today);
   const reward = (await rewardsFor([user.id], at)).get(user.id);
-  const live = await liveBattles(user.id);
-  const sport = await sportToday(user, at, live);
+  const [live, sport] = await Promise.all([liveBattles(user.id), sportToday(user, at)]);
   const [from, to] = (sp.transfo ?? '').split('-');
   const transfo = STAGE_K[from] !== undefined && STAGE_K[to] !== undefined ? { from, to } : null;
   const newBadges = (sp.badges ?? '').split(',').map((k) => BADGES.find((x) => x.key === k)).filter((x) => !!x);
