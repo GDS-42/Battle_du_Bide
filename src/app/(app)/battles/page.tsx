@@ -10,7 +10,7 @@ import {
 import { rewardsFor } from '@/lib/career';
 import { roundPairings } from '@/lib/engine/battle';
 import { ringFlame } from '@/lib/engine/flame';
-import { BOSS_ID } from '@/lib/engine/rules';
+import { BOSS_ID, hpAt } from '@/lib/engine/rules';
 import { distinctPair } from '@/lib/fighter/bd';
 import type { FighterRender } from '@/lib/fighter/types';
 import { fighterStyle } from '@/lib/look';
@@ -19,7 +19,7 @@ import { FaceOff } from '@/components/FaceOff';
 import { Fighter } from '@/components/Fighter';
 import { Portrait } from '@/components/Portrait';
 import { HpBar, Icon, RingScene, Ribbon, SectionTitle, Sticker, TopBar } from '@/components/ui';
-import { localDate, now, zonedInstant } from '@/lib/time';
+import { addDays, localDate, now, zonedInstant } from '@/lib/time';
 
 export const metadata: Metadata = { title: 'Mes battles' };
 const FORMAT = { duel: 'Duel', tournoi: 'Tournoi', equipes: 'Équipes' } as const;
@@ -82,8 +82,8 @@ export default async function BattlesPage() {
                       <>
                         <FaceOff {...sides} w={112} bottom={6} inset={34} />
                         <div className="absolute inset-x-3 top-2.5 grid grid-cols-2 gap-4">
-                          <div><HpBar slim hp={pair.myHp} label={`Toi : ${pair.myHp} PV`} /><div className="stroke-text mt-0.5 truncate font-display text-[16px]"><span className="text-soleil">{pair.myHp}</span> {sideName(bundle, pair.me)}</div></div>
-                          <div className="text-right"><HpBar slim reverse hp={pair.oppHp} label={`${sideName(bundle, pair.opp)} : ${pair.oppHp} PV`} /><div className="stroke-text mt-0.5 truncate font-display text-[16px]">{sideName(bundle, pair.opp)} <span className="text-soleil">{pair.oppHp}</span></div></div>
+                          <div><HpBar slim max={pair.max} hp={pair.myHp} label={`Toi : ${pair.myHp} PV`} /><div className="stroke-text mt-0.5 truncate font-display text-[16px]"><span className="text-soleil">{pair.myHp}</span> {sideName(bundle, pair.me)}</div></div>
+                          <div className="text-right"><HpBar slim reverse max={pair.max} hp={pair.oppHp} label={`${sideName(bundle, pair.opp)} : ${pair.oppHp} PV`} /><div className="stroke-text mt-0.5 truncate font-display text-[16px]">{sideName(bundle, pair.opp)} <span className="text-soleil">{pair.oppHp}</span></div></div>
                         </div>
                       </>
                     ) : null}
@@ -154,13 +154,14 @@ function cardOf(bundle: Bundle, userId: string, at: Date) {
   const { round } = roundOf(b, today);
   const rank = until ? state.standings.findIndex((s) => s.sideId === me) + 1 : 0;
   const line = `Round ${round}/${b.rounds}${rank && b.format !== 'duel' ? ` · ${rank}${rank === 1 ? 'er' : 'e'} au classement` : ''}`;
-  // Le duel du round, avec ses PV révélés ; avant son premier combat, tout le monde est à 100.
+  // Le duel du round, avec ses PV révélés ; avant son premier combat, les barres sont pleines.
   const played = state.rounds[round - 1]?.pairings.find((p) => p.a === me || p.b === me);
   const drawn = roundPairings(state.sides.map((s) => s.id), round - 1).find((p) => p.includes(me ?? ''));
   const pv = (n: number) => Math.round(Math.max(0, n));
+  const max = played?.hpMax ?? hpAt(addDays(b.startDate, (round - 1) * 7));
   const pair = !me ? null
-    : played ? (played.a === me ? { me, opp: played.b, myHp: pv(played.hp.a), oppHp: pv(played.hp.b) } : { me, opp: played.a, myHp: pv(played.hp.b), oppHp: pv(played.hp.a) })
-    : drawn ? { me, opp: drawn[0] === me ? drawn[1] : drawn[0], myHp: 100, oppHp: 100 } : null;
+    : played ? (played.a === me ? { me, opp: played.b, max, myHp: pv(played.hp.a), oppHp: pv(played.hp.b) } : { me, opp: played.a, max, myHp: pv(played.hp.b), oppHp: pv(played.hp.a) })
+    : drawn ? { me, opp: drawn[0] === me ? drawn[1] : drawn[0], max, myHp: max, oppHp: max } : null;
   return {
     bundle, status, line, pair, flame: ringFlame(input, today).level,
     fight: fightPending(b, today, at) ? zonedInstant(today, b.fightTime, b.timezone).getTime() : null, won: false

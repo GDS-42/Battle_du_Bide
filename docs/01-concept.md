@@ -67,7 +67,7 @@ Chaque mécanique s'appuie sur un résultat de recherche. Le détail par étude 
 | Niveau | Durée | Ce qui se joue |
 |---|---|---|
 | **Battle** | 4, 8 (par défaut) ou 12 semaines | Le titre de champion, **la ceinture**, le gage ou la cagnotte. |
-| **Round** | 7 jours, à partir du jour de départ | Une victoire de round. Chaque combattant commence le round à **100 PV**, et y revient le lendemain d'un K.O. |
+| **Round** | 7 jours, à partir du jour de départ | Une victoire de round. Chaque combattant commence le round à **150 PV**, et y revient le lendemain d'un K.O. |
 | **Combat du soir** | Chaque jour à 21 h | Les coups chargés par les pesées du jour sont échangés et rejoués en animation. |
 
 - **Date de départ.** L'organisateur choisit le jour du premier combat : ce soir (si l'heure du combat n'est pas passée), demain (choix par défaut), un lundi ou toute autre date dans les 60 jours. Il peut encore la changer tant qu'aucun combat n'a eu lieu.
@@ -149,13 +149,25 @@ Chaque mécanique s'appuie sur un résultat de recherche. Le détail par étude 
 | **Tu ne t'es pas pesé, un ou deux jours d'affilée** | Jour off : ton jab part tout seul. Rien d'autre ne bouge. |
 | **Tu ne t'es pas pesé depuis trois jours ou plus** | Plus de jab. Le combo est sauvé si tu as une garde, sinon il retombe à zéro. |
 | **Tu as fait du sport** | +3 PV, en plus du reste, même sans pesée. |
-| **Un combattant tombe à 0 PV avant la fin du round** | **KO** : le vainqueur marque **un K.O.**, avec une animation de KO et un badge. **Dès le lendemain soir, les deux repartent à 100 PV** et le combat reprend : il n'y a jamais de soir sans combat. Le crochet garde sa référence, le plus bas du round. |
+| **Un combattant tombe à 0 PV avant la fin du round** | **KO** : le vainqueur marque **un K.O.**, avec une animation de KO et un badge. **Dès le lendemain soir, les deux repartent à 150 PV** et le combat reprend : il n'y a jamais de soir sans combat. Le crochet garde sa référence, le plus bas du round. |
 | **Double KO le même soir** | Le K.O. va à celui à qui il reste le plus de PV ; sinon à celui qui a frappé le plus fort ce soir-là ; sinon à personne. |
 | **Fin du round (7ᵉ soir, 21 h)** | Le round va à celui qui a marqué **le plus de K.O.** ; à égalité, à celui qui a **le plus de PV** ; puis à celui qui s'est pesé le plus de jours. |
 
 > **Pourquoi on se relève.** À l'origine, un K.O. arrêtait le round : les deux joueurs n'avaient plus de combat jusqu'à la semaine suivante, parfois cinq soirs de suite. Or le combat du soir est le cœur du jeu, et celui qui vient de tomber est celui qu'il faut le moins laisser sans rien. Depuis le 17 novembre 2026, le duel reprend donc le lendemain. Les soirées jouées avant cette date gardent l'ancien calcul.
 
 > **Pourquoi des jours off.** Un week-end chargé, un voyage, une balance oubliée : sauter une pesée coûtait un coup, une garde, parfois toute la série, et en prime un retard de tendance qui bloquait le crochet au retour. De quoi décrocher pour de bon. Or manquer une occasion n'empêche pas une habitude de s'installer (Lally et al., 2010). Depuis le 29 décembre 2026, un ou deux jours sautés ne pénalisent plus. Se peser reste plus payant : seule une pesée remplit la jauge, fait monter le combo et peut donner un crochet.
+
+> **Pourquoi 150 PV.** Les barres faisaient 100 PV. Face à quelqu'un qui perdait vite, elles se vidaient vers le cinquième soir, presque chaque semaine, et parfois deux fois par round. On a simulé 500 joueurs sur 8 rounds, avec des pesées irrégulières et deux ou trois séances de sport par semaine :
+>
+> | Perte par semaine | Qui gagne le round | K.O. par round, 100 PV | K.O. par round, 150 PV |
+> |---|---|---|---|
+> | 0,5 % contre 0,5 % | un sur deux | 0,18 | 0,00 |
+> | 1 % contre 0,3 % | 86 % pour le plus rapide | 0,59 | 0,02 |
+> | 1,5 % contre 0,3 % | 95 % | 0,84 | 0,19 |
+> | 2 % contre 0,2 % | 98 % | 0,90 | 0,56 |
+> | 3 % contre 0,2 % | 99 % | 1,24, dont deux K.O. ou plus dans 30 % des rounds | 0,84, jamais deux |
+>
+> **Les coups n'ont pas bougé** : perdre du poids frappe toujours aussi fort et fait gagner le round aussi souvent. Seul le K.O. change de sens : c'est la récompense d'une très grosse semaine, vers la fin du round. On a aussi essayé un crochet adouci au-delà de 1 % par semaine et une barre qui résiste mieux quand elle est basse. Le résultat était le même, avec une règle de plus à expliquer : on a gardé le plus simple. Valable pour les rounds qui commencent à partir du 29 décembre 2026 ; un round déjà commencé se termine avec ses barres de 100 PV.
 
 ### 5.4 Exemple chiffré : round 3 d'un duel
 
@@ -169,7 +181,7 @@ Marc part de 98 kg et Julie de 64 kg. Tous deux ont un combo supérieur à 7 jou
 | Crochets | 0,71 % × 50 = 36 PV | 0,70 % × 50 = 35 PV |
 | Super | 15 PV | 15 PV |
 | **Dégâts infligés** | **81 PV** | **85 PV** |
-| **PV restants dimanche** | 100 − 85 = **15 PV** | 100 − 81 = **19 PV** → 🏆 **round pour Julie** |
+| **PV restants dimanche** | 150 − 85 = **65 PV** | 150 − 81 = **69 PV** → 🏆 **round pour Julie** |
 
 👉 Marc a perdu plus de kilos, mais en proportion c'est égal, et **la régularité de Julie fait la différence**.
 
@@ -193,7 +205,7 @@ Le format signature : un face-à-face, un combat chaque soir et un round chaque 
 ### 🤝 Équipes (2 contre 2)
 
 - Couples contre couples, binômes de potes ou de collègues.
-- **Une barre de vie commune** par équipe (100 PV).
+- **Une barre de vie commune** par équipe (150 PV).
 - **Dégâts de l'équipe = moyenne des dégâts de ses membres**, ce qui garde l'équilibre même si une équipe est incomplète un soir.
 - **Attaque combinée** : si les deux membres se sont pesés le même jour, l'équipe gagne +2 PV de dégâts. On se motive mutuellement.
 - Dans le replay, les deux équipiers sont sur le ring ensemble : le premier combat, le second se tient derrière lui et encaisse, tombe ou lève les bras avec lui.

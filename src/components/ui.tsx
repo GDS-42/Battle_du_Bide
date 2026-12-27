@@ -95,16 +95,18 @@ export function TopBar({ back, kicker, title, right }: { back?: string; kicker?:
   );
 }
 
-/** Barre de vie inclinée façon arcade : crans tous les 25 PV, dégâts du soir en rouge, braise sous 25 PV. */
-export function HpBar({ hp, ghost = 0, reverse = false, label, slim = false }: { hp: number; ghost?: number; reverse?: boolean; label: string; slim?: boolean }) {
-  const v = Math.max(0, Math.min(100, hp));
-  const g = Math.max(0, Math.min(100 - v, ghost));
+/** Barre de vie inclinée façon arcade : `max` PV pleine, crans tous les 25 PV, dégâts du soir en rouge, braise sous 25 PV. */
+export function HpBar({ hp, max, ghost = 0, reverse = false, label, slim = false }: { hp: number; max: number; ghost?: number; reverse?: boolean; label: string; slim?: boolean }) {
+  const v = Math.max(0, Math.min(max, hp));
+  const g = Math.max(0, Math.min(max - v, ghost));
+  const pct = (n: number) => `${(n / max) * 100}%`;
+  const notches = Array.from({ length: Math.ceil(max / 25) - 1 }, (_, i) => pct((i + 1) * 25));
   return (
     <div role="img" aria-label={label}
       className={`relative flex overflow-hidden border-encre bg-[#4A1230] ${slim ? 'h-[15px] border-2' : 'h-[24px] border-[3px] shadow-[0_0_0_2px_#FFF4E3]'} ${reverse ? 'flex-row-reverse skew-x-[16deg]' : '-skew-x-[16deg]'}`}>
-      <div className="h-full transition-[width] duration-700 ease-out" style={{ width: `${v}%`, background: v <= 25 ? 'linear-gradient(180deg,#FFB08A 0 34%,#F2552C 34% 78%,#C93A1B 78%)' : 'linear-gradient(180deg,#FFF0A8 0 34%,#FFD23D 34% 78%,#F0B020 78%)' }} />
-      <div className="h-full bg-rouge transition-[width] duration-700" style={{ width: `${g}%` }} />
-      <span aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(90deg, transparent calc(25% - 1px), rgba(20,10,34,.5) 0 calc(25% + 1px), transparent 0 calc(50% - 1px), rgba(20,10,34,.5) 0 calc(50% + 1px), transparent 0 calc(75% - 1px), rgba(20,10,34,.5) 0 calc(75% + 1px), transparent 0)' }} />
+      <div className="h-full transition-[width] duration-700 ease-out" style={{ width: pct(v), background: v <= 25 ? 'linear-gradient(180deg,#FFB08A 0 34%,#F2552C 34% 78%,#C93A1B 78%)' : 'linear-gradient(180deg,#FFF0A8 0 34%,#FFD23D 34% 78%,#F0B020 78%)' }} />
+      <div className="h-full bg-rouge transition-[width] duration-700" style={{ width: pct(g) }} />
+      <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${notches.map((x) => `transparent 0 calc(${x} - 1px), rgba(20,10,34,.5) 0 calc(${x} + 1px)`).join(', ')}, transparent 0)` }} />
     </div>
   );
 }

@@ -9,7 +9,7 @@ import {
 import { beltHeld, roundPairings } from '@/lib/engine/battle';
 import { FLAME_DECOR, ringFlame } from '@/lib/engine/flame';
 import { trendLabel } from '@/lib/engine/recap';
-import { BOSS_ID, RULES } from '@/lib/engine/rules';
+import { BOSS_ID, hpAt, RULES } from '@/lib/engine/rules';
 import { formatEuros, settleStakes } from '@/lib/engine/stakes';
 import { rewardsFor } from '@/lib/career';
 import { distinctPair } from '@/lib/fighter/bd';
@@ -64,7 +64,8 @@ export default async function RingPage({ params, searchParams }: { params: Promi
   const inBattle = today >= b.startDate && today <= end;
   const roundIdx = Math.max(0, Math.min(b.rounds - 1, Math.floor(dayDiff(b.startDate, today) / 7)));
   const roundRes = state.rounds[roundIdx];
-  const pairsNow = roundRes?.pairings ?? roundPairings(state.sides.map((s) => s.id), roundIdx).map(([a, c]) => ({ a, b: c, hp: { a: 100, b: 100 }, winner: null, ko: false, koDate: null, kos: { a: 0, b: 0 }, resuming: false, weighIns: { a: 0, b: 0 }, damage: { a: 0, b: 0 }, complete: false }));
+  const hpNow = hpAt(addDays(b.startDate, roundIdx * 7)); // barres pleines du round
+  const pairsNow = roundRes?.pairings ?? roundPairings(state.sides.map((s) => s.id), roundIdx).map(([a, c]) => ({ a, b: c, hpMax: hpNow, hp: { a: hpNow, b: hpNow }, winner: null, ko: false, koDate: null, kos: { a: 0, b: 0 }, resuming: false, weighIns: { a: 0, b: 0 }, damage: { a: 0, b: 0 }, complete: false }));
   const myPair = pairsNow.find((p) => p.a === mySide?.id || p.b === mySide?.id);
   const lastFight = until ? state.days.find((d) => d.date === until) : undefined;
   const lastMyPair = lastFight?.pairings.find((p) => p.a === mySide?.id || p.b === mySide?.id);
@@ -160,7 +161,7 @@ export default async function RingPage({ params, searchParams }: { params: Promi
           const myHp = meIsA ? myPair.hp.a : myPair.hp.b, oppHp = meIsA ? myPair.hp.b : myPair.hp.a;
           const lastDmgMe = lastMyPair && roundRes && lastFight?.roundIndex === roundIdx ? (meIsA ? lastMyPair.attacks.b.total : lastMyPair.attacks.a.total) : 0;
           const lastDmgOpp = lastMyPair && roundRes && lastFight?.roundIndex === roundIdx ? (meIsA ? lastMyPair.attacks.a.total : lastMyPair.attacks.b.total) : 0;
-          // K.O. marqués dans le round. Après un K.O., le duel reprend au prochain combat, tout le monde à 100 PV.
+          // K.O. marqués dans le round. Après un K.O., le duel reprend au prochain combat, tout le monde barre pleine.
           const myKos = meIsA ? myPair.kos.a : myPair.kos.b, oppKos = meIsA ? myPair.kos.b : myPair.kos.a;
           const down = myHp <= 0 || oppHp <= 0; // un camp est au tapis : le dernier combat joué s'est fini par un K.O.
           const koBanner = myPair.resuming ? `K.O. ! · REPRISE ${fightAtToday ? 'CE SOIR' : 'DEMAIN SOIR'}`
@@ -176,11 +177,11 @@ export default async function RingPage({ params, searchParams }: { params: Promi
                 <FaceOff {...faceOff(mySide.id, oppId, poseOf(mySide.id, myHp, oppHp), poseOf(oppId, oppHp, myHp))} />
                 <div className="absolute inset-x-0 top-0 px-3 pt-3">
                   <div className="grid grid-cols-[1fr_54px_1fr] items-center gap-1.5">
-                    <HpBar hp={myHp} ghost={lastDmgMe} label={`${sideName(bundle, mySide.id)} : ${Math.round(Math.max(0, myHp))} PV`} />
+                    <HpBar max={myPair.hpMax} hp={myHp} ghost={lastDmgMe} label={`${sideName(bundle, mySide.id)} : ${Math.round(Math.max(0, myHp))} PV`} />
                     <div className="z-10 -my-2 grid size-[54px] place-content-center place-items-center rounded-full border-[3px] border-encre bg-rouge leading-none shadow-[0_0_0_2px_#FFF4E3]">
                       <span className="font-display text-[10px]">ROUND</span><span className="font-sans text-[24px] font-black italic text-soleil">{rNum}</span>
                     </div>
-                    <HpBar hp={oppHp} ghost={lastDmgOpp} reverse label={`${sideName(bundle, oppId)} : ${Math.round(Math.max(0, oppHp))} PV`} />
+                    <HpBar max={myPair.hpMax} hp={oppHp} ghost={lastDmgOpp} reverse label={`${sideName(bundle, oppId)} : ${Math.round(Math.max(0, oppHp))} PV`} />
                   </div>
                   <div className="stroke-text mt-2 flex items-baseline justify-between gap-2 font-display text-[20px] leading-none">
                     <span className="flex min-w-0 items-baseline gap-1.5"><span className="font-sans text-[25px] font-black italic text-soleil">{Math.round(Math.max(0, myHp))}</span><span className="truncate leading-tight">{sideName(bundle, mySide.id)}</span></span>

@@ -210,7 +210,7 @@ export default async function AidePage() {
           <RingScene height={272} flame={3} voile className="-mx-4 border-y-[5px] border-encre">
             <FaceOff a={[cast('fusee')]} b={[cast('tornado')]} w={138} bottom={6} inset={16} />
             <div className="absolute inset-x-4 top-3 grid grid-cols-2 gap-3">
-              <HpBar hp={72} ghost={10} label="Exemple : 72 PV" /><HpBar reverse hp={46} ghost={14} label="Exemple : 46 PV" />
+              <HpBar max={RULES.HP} hp={108} ghost={14} label="Exemple : 108 PV" /><HpBar reverse max={RULES.HP} hp={72} ghost={20} label="Exemple : 72 PV" />
             </div>
             <h2 className="stroke-text absolute inset-x-0 top-[48px] text-center font-display text-[31px] leading-none text-soleil">Le combat du soir</h2>
           </RingScene>

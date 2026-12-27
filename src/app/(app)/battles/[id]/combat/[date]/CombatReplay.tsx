@@ -214,7 +214,7 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
   ];
   const progress = !started ? 0 : animated ? Math.round(8 + (84 * (anim.beat + 0.5)) / Math.max(1, anim.count)) : step === 0 ? 8 : step === 1 ? 40 : step === 2 ? 72 : 100;
   const endBanner = s.ko ? 'K.O. !' : lastOfRound ? 'FIN DU ROUND' : 'FIN DU COMBAT';
-  // Reprise après un K.O. de la veille : tout le monde repart à 100 PV, le bandeau l'annonce.
+  // Reprise après un K.O. de la veille : tout le monde repart barre pleine, le bandeau l'annonce.
   const opening = s.fresh ? 'NOUVELLE MANCHE' : `ROUND ${round} · JOUR ${day}`;
   const banner = step === 0 ? opening : hit ? labelOf(step === 1 ? s.a : s.b) : endBanner;
   // Combat animé : bandeau et poses de repos (le moteur anime le reste)
@@ -226,7 +226,7 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
   const startOverlay = !started ? (
     <div className="absolute inset-0 z-30 flex flex-col items-center justify-between bg-gradient-to-b from-encre/60 via-encre/0 via-40% to-encre/85 px-4 pb-4 pt-3 text-center">
       <div>
-        <div className="stroke-text font-display text-[23px] leading-tight text-soleil">{s.idle ? (s.revived ? 'Pas de combat ce soir-là' : 'Ce duel est déjà plié') : s.fresh ? 'Nouvelle manche : 100 PV partout' : dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</div>
+        <div className="stroke-text font-display text-[23px] leading-tight text-soleil">{s.idle ? (s.revived ? 'Pas de combat ce soir-là' : 'Ce duel est déjà plié') : s.fresh ? `Nouvelle manche : ${s.hpMax} PV partout` : dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</div>
         <div className="stroke-text text-[14px] font-bold">{s.idle || s.fresh ? dateLabel : `Round ${round} · jour ${day}`}</div>
       </div>
       <button type="button" onClick={() => start()} className="btn btn-soleil min-h-14 px-6 text-[23px]">
@@ -246,12 +246,12 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
           </button>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_58px_minmax(0,1fr)] items-center gap-2">
-          <HpBar hp={hpA} ghost={lostA} label={`${s.a.name} : ${r(hpA)} PV`} />
+          <HpBar max={s.hpMax} hp={hpA} ghost={lostA} label={`${s.a.name} : ${r(hpA)} PV`} />
           <div className="grid size-[58px] place-content-center place-items-center rounded-full border-[3px] border-creme bg-rouge leading-none">
             <span className="font-display text-[10px]">ROUND</span>
             <span className="font-sans text-[24px] font-black italic text-soleil">{round}</span>
           </div>
-          <HpBar hp={hpB} ghost={lostB} reverse label={`${s.b.name} : ${r(hpB)} PV`} />
+          <HpBar max={s.hpMax} hp={hpB} ghost={lostB} reverse label={`${s.b.name} : ${r(hpB)} PV`} />
         </div>
         <div className="flex items-start justify-between gap-2">
           <Name side={s.a} hp={r(hpA)} />
@@ -311,7 +311,7 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
           {s.idle ? (
             <p>
               {s.revived
-                ? 'Ce duel a été arrêté par un K.O. plus tôt dans le round : pas de combat ce soir-là. Il reprend ensuite, 100 PV partout.'
+                ? `Ce duel a été arrêté par un K.O. plus tôt dans le round : pas de combat ce soir-là. Il reprend ensuite, ${s.hpMax} PV partout.`
                 : 'Ce duel s\'est terminé par K.O. plus tôt dans le round. Les deux camps récupèrent jusqu\'au prochain round.'}
             </p>
           ) : null}

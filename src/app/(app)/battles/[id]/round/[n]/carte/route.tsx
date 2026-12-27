@@ -51,8 +51,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // Barre de vie du jeu : liseré crème, dégradé jaune, un cran tous les 25 PV.
   const bar = (hp: number, reverse: boolean) => (
     <div style={{ display: 'flex', position: 'relative', flexDirection: reverse ? 'row-reverse' : 'row', width: 420, height: 60, background: '#4A1230', border: `8px solid ${CREME}`, transform: `skewX(${reverse ? 14 : -14}deg)` }}>
-      <div style={{ width: `${Math.max(0, Math.min(100, hp))}%`, height: '100%', background: hp <= 25 ? 'linear-gradient(180deg, #FFB08A, #F0562E 45%, #C93A1E)' : `linear-gradient(180deg, #FFF0A8, ${SOLEIL} 40%, #F0B020)` }} />
-      {[25, 50, 75].map((x) => <div key={x} style={{ position: 'absolute', left: `${x}%`, top: 0, bottom: 0, width: 4, background: INK, opacity: 0.55 }} />)}
+      <div style={{ width: `${Math.max(0, Math.min(100, (hp / r.hpMax) * 100))}%`, height: '100%', background: hp <= 25 ? 'linear-gradient(180deg, #FFB08A, #F0562E 45%, #C93A1E)' : `linear-gradient(180deg, #FFF0A8, ${SOLEIL} 40%, #F0B020)` }} />
+      {Array.from({ length: Math.ceil(r.hpMax / 25) - 1 }, (_, i) => (i + 1) * 25).map((x) => <div key={x} style={{ position: 'absolute', left: `${(x / r.hpMax) * 100}%`, top: 0, bottom: 0, width: 4, background: INK, opacity: 0.55 }} />)}
     </div>
   );
   /** Titre d'affiche : le mot et son ombre dure, un peu penchés. */
@@ -68,6 +68,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     </div>
   );
 
+  // Un round fini ne bouge plus : le téléphone garde l'image une heure, sans la retélécharger pour la partager.
   return new ImageResponse(
     (
       <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', background: '#1C0E33', fontFamily: 'Lilita One', color: CREME }}>
@@ -85,7 +86,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             {bar(r.hp.me, false)}
             {showsKoScore(r) ? (
-              // Score aux K.O. du round (le duel reprend à 100 PV le lendemain d'un K.O.)
+              // Score aux K.O. du round (le duel reprend barres pleines le lendemain d'un K.O.)
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: SOLEIL, lineHeight: 1 }}>
                 <span style={{ fontSize: 30, color: LILAS }}>K.O.</span>
                 <span style={{ fontSize: 46, marginTop: 4 }}>{r.kos.me} – {r.kos.opp}</span>
@@ -106,6 +107,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         <div style={{ display: 'flex', position: 'absolute', bottom: 22, fontSize: 42, color: SOLEIL }}>Que le meilleur perde !</div>
       </div>
     ),
-    { width: W, height: H, fonts: [{ name: 'Lilita One', data: await lilita(), weight: 400, style: 'normal' }], headers: { 'cache-control': 'private, no-store' } }
+    { width: W, height: H, fonts: [{ name: 'Lilita One', data: await lilita(), weight: 400, style: 'normal' }], headers: { 'cache-control': r.result === 'pending' ? 'private, no-store' : 'private, max-age=3600' } }
   );
 }

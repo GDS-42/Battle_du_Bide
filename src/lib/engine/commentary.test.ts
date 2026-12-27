@@ -13,7 +13,7 @@ function side(uid: string, o: Partial<PlayerAttack> = {}): SideAttack {
 }
 const absent = (uid: string, o: Partial<PlayerAttack> = {}) => side(uid, { weighed: false, jab: 0, total: 0, blocked: false, combo: 0, ...o });
 function pairing(a: SideAttack, b: SideAttack, hpBefore = { a: 80, b: 80 }, o: Partial<PairingDay> = {}): PairingDay {
-  return { a: 'marc', b: 'julie', hpBefore, attacks: { a, b }, hpAfter: { a: hpBefore.a - b.total, b: hpBefore.b - a.total }, ko: null, idle: false, fresh: false, kos: { a: 0, b: 0 }, resumes: false, ...o };
+  return { a: 'marc', b: 'julie', hpMax: 100, hpBefore, attacks: { a, b }, hpAfter: { a: hpBefore.a - b.total, b: hpBefore.b - a.total }, ko: null, idle: false, fresh: false, kos: { a: 0, b: 0 }, resumes: false, ...o };
 }
 /** Le bilan appartient-il à cette famille de phrases ? (on compare au gabarit, variables retirées) */
 const TONES = ['bon', 'trash'] as const;

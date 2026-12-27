@@ -7,7 +7,7 @@ import { bossFighter, engineInput, fighterFor, loadBundle, revealedUntil, roundR
 import { rewardsFor } from '@/lib/career';
 import { ringFlame } from '@/lib/engine/flame';
 import { FEAT_LABELS, resultLabel, showsKoScore, trendLabel, type RoundFeat } from '@/lib/engine/recap';
-import { BOSS_ID, RULES } from '@/lib/engine/rules';
+import { BOSS_ID, hpAt, RULES } from '@/lib/engine/rules';
 import { distinctPair, poseFor } from '@/lib/fighter/bd';
 import type { FighterRender } from '@/lib/fighter/types';
 import { fighterStyle } from '@/lib/look';
@@ -44,7 +44,7 @@ export default async function RoundPage({ params }: { params: Promise<{ id: stri
   const me = sideName(bundle, r.mySide), opp = sideName(bundle, r.oppSide);
   const lastDay = until < r.endDate ? until : r.endDate;
   const hasNext = n < b.rounds && until >= addDays(r.endDate, 1);
-  // Score aux K.O. du round, quand il y en a eu (le duel reprend à 100 PV le lendemain d'un K.O.).
+  // Score aux K.O. du round, quand il y en a eu (le duel reprend barres pleines le lendemain d'un K.O.).
   const koScore = showsKoScore(r) ? `K.O. ${r.kos.me} – ${r.kos.opp}` : null;
   const score = `${me} ${r.hp.me} PV, ${opp} ${r.hp.opp} PV${koScore ? ` (${koScore})` : ''}`;
   const text = r.result === 'pending'
@@ -71,11 +71,11 @@ export default async function RoundPage({ params }: { params: Promise<{ id: stri
             : <FaceOff a={mine} b={theirs} w={204} bottom={44} />}
           <div className="absolute inset-x-0 top-0 px-3 pt-3">
             <div className="grid grid-cols-[1fr_54px_1fr] items-center gap-1.5">
-              <HpBar hp={r.hp.me} label={`${me} : ${r.hp.me} PV`} />
+              <HpBar max={r.hpMax} hp={r.hp.me} label={`${me} : ${r.hp.me} PV`} />
               <div className="z-10 -my-2 grid size-[54px] place-content-center place-items-center rounded-full border-[3px] border-encre bg-rouge leading-none shadow-[0_0_0_2px_#FFF4E3]">
                 <span className="font-display text-[12px]">ROUND</span><span className="font-sans text-[22px] font-black italic text-soleil">{r.round}</span>
               </div>
-              <HpBar hp={r.hp.opp} reverse label={`${opp} : ${r.hp.opp} PV`} />
+              <HpBar max={r.hpMax} hp={r.hp.opp} reverse label={`${opp} : ${r.hp.opp} PV`} />
             </div>
             <div className="stroke-text mt-2 flex items-baseline justify-between gap-2 font-display text-[20px] leading-none">
               <span className="min-w-0 truncate"><span className="font-sans text-[25px] font-black italic text-soleil">{r.hp.me}</span> {me}</span>
@@ -94,7 +94,7 @@ export default async function RoundPage({ params }: { params: Promise<{ id: stri
         {r.result === 'pending' ? (
           <p className="-mb-3 text-center text-[15px] leading-snug">
             Round en cours : <b className="text-soleil">{plural(r.days, 'soir')} sur 7 joué{r.days > 1 ? 's' : ''}</b>.
-            {r.resuming ? ' Le duel reprend au prochain combat, 100 PV partout.' : ''}
+            {r.resuming ? ` Le duel reprend au prochain combat, ${r.hpMax} PV partout.` : ''}
           </p>
         ) : null}
 
@@ -168,7 +168,7 @@ export default async function RoundPage({ params }: { params: Promise<{ id: stri
                   <Portrait cfg={teamOf(r.nextOpponent)[0]} size={62} />
                   <div className="min-w-0">
                     <div className="font-display text-[19px] leading-tight">Prochain round : {sideName(bundle, r.nextOpponent)}</div>
-                    <div className="text-[13.5px] leading-snug text-lilas">Les barres de vie repartent à 100 PV.</div>
+                    <div className="text-[13.5px] leading-snug text-lilas">Les barres de vie repartent à {hpAt(addDays(r.endDate, 1))} PV.</div>
                   </div>
                 </div>
               ) : null}

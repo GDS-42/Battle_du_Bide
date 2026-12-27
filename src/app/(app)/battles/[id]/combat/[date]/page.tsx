@@ -141,6 +141,7 @@ function toScene(bundle: Bundle, p: PairingDay, date: string, i: number, trendAt
     revived,
     a,
     b,
+    hpMax: p.hpMax,
     hpBefore: p.hpBefore,
     hpAfter: p.hpAfter,
     ko: p.ko,

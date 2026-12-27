@@ -2,8 +2,16 @@
 import { dayDiff } from '../time';
 
 export const RULES = {
-  /** Points de vie de chaque camp au début d'un round, et à chaque reprise après un K.O. */
-  HP: 100,
+  /** Points de vie de chaque camp au début d'un round, et à chaque reprise après un K.O. (voir `hpAt`). */
+  HP: 150,
+  /** Barres d'avant BALANCE_FROM : elles se vidaient en quelques soirs dès que l'adversaire perdait vite. */
+  HP_BEFORE: 100,
+  /**
+   * Barres de HP PV pour les rounds qui commencent à partir de cette date. Un round déjà commencé se termine avec ses
+   * barres du début, et les combats passés ne bougent pas. Les coups, eux, n'ont pas changé : perdre du poids frappe
+   * toujours aussi fort, mais un K.O. récompense une très grosse semaine au lieu de tomber tous les quatre soirs.
+   */
+  BALANCE_FROM: '2026-12-29',
   /**
    * K.O. : à partir des combats de cette date, le duel reprend dès le lendemain soir (tout le monde à HP) et le K.O.
    * compte un point dans le round. Avant, un K.O. terminait le round. Les soirées antérieures gardent l'ancien calcul :
@@ -53,6 +61,9 @@ export const RULES = {
 
 export const BOSS_ID = 'boss';
 export const BOSS_NAME = 'Le Bide';
+
+/** PV de départ d'un round, selon sa date de début. */
+export const hpAt = (roundStart: string): number => (roundStart >= RULES.BALANCE_FROM ? RULES.HP : RULES.HP_BEFORE);
 
 /**
  * Un jour sans pesée est-il « off », donc sans conséquence ? Oui si la dernière pesée remonte à OFF_MAX jours au plus

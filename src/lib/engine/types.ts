@@ -90,6 +90,8 @@ export interface SideAttack {
 export interface PairingDay {
   a: string;
   b: string;
+  /** PV d'une barre pleine dans ce round (la règle a changé en cours de route : voir `hpAt`). */
+  hpMax: number;
   hpBefore: { a: number; b: number };
   attacks: { a: SideAttack; b: SideAttack };
   hpAfter: { a: number; b: number };
@@ -97,7 +99,7 @@ export interface PairingDay {
   ko: 'a' | 'b' | 'both' | null;
   /** Le duel était déjà terminé (KO un soir précédent, ancienne règle) : pas d'échange. */
   idle: boolean;
-  /** Reprise après un K.O. de la veille : les deux camps sont repartis à 100 PV avant ce combat. */
+  /** Reprise après un K.O. de la veille : les deux camps sont repartis barre pleine avant ce combat. */
   fresh: boolean;
   /** K.O. marqués par chaque camp dans le round, ce combat compris. */
   kos: { a: number; b: number };
@@ -115,6 +117,8 @@ export interface DayFight {
 export interface RoundPairingResult {
   a: string;
   b: string;
+  /** PV d'une barre pleine dans ce round. */
+  hpMax: number;
   hp: { a: number; b: number };
   winner: string | null;
   /** Il y a eu au moins un K.O. dans le round. */

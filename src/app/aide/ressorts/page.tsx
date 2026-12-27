@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { StickerName } from '@/lib/art';
+import { RULES } from '@/lib/engine/rules';
 import { RingScene, Sticker, TopBar } from '@/components/ui';
 
 export const metadata: Metadata = { title: 'Pourquoi ça marche ?' };
@@ -23,13 +24,13 @@ const LEVERS: Lever[] = [
     sources: [{ label: 'Ainslie, 1975', doi: '10.1037/h0076860' }]
   },
   {
-    art: 'marches', question: 'Pourquoi repartir à 100 PV chaque semaine ?',
+    art: 'marches', question: `Pourquoi repartir à ${RULES.HP} PV chaque semaine ?`,
     answer: 'Parce qu’un nouveau départ redonne de l’élan. Une mauvaise semaine ne plombe pas la suivante.',
     sources: [{ label: 'Dai, Milkman & Riis, 2014', doi: '10.1287/mnsc.2014.1901' }]
   },
   {
     art: 'bouclier', question: 'Pourquoi une barre de vie plutôt qu’un score ?',
-    answer: 'Parce que perdre fait environ deux fois plus mal que gagner ne fait plaisir. On te donne 100 PV : à toi de les garder.',
+    answer: `Parce que perdre fait environ deux fois plus mal que gagner ne fait plaisir. On te donne ${RULES.HP} PV : à toi de les garder.`,
     sources: [{ label: 'Kahneman & Tversky, 1979', doi: '10.2307/1914185' }, { label: 'Patel et al., 2016', doi: '10.7326/M15-1635' }]
   },
   {

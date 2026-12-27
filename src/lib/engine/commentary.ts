@@ -209,17 +209,20 @@ export function commentaryParts(
   const tally = ka + kb === 0 ? '' : ka === kb ? line('tallyTie', tone, seed + 'tl', koVars) : line('tally', tone, seed + 'tl', { X: koLeader, ...koVars });
   const koVerdict = () => line('roundWinKo', tone, seed + 'rd', { W: koLeader, L: koTrailer, ...koVars });
   const join = (...parts: string[]) => parts.filter(Boolean).join(' ');
-  const intro = p.fresh ? line('fresh', tone, seed + 'fr', {}) : null;
+  // Les phrases de reprise disent « 100 PV », les barres d'alors. On corrige le nombre au vol plutôt que les phrases :
+  // le tirage et le texte des replays déjà vus ne bougent pas.
+  const full = (s: string) => s.replace(/\b100 PV/g, `${p.hpMax} PV`);
+  const intro = p.fresh ? full(line('fresh', tone, seed + 'fr', {})) : null;
   let end: string;
   if (p.ko === 'both') {
     end = line('koBoth', tone, seed + 'ko', {});
-    if (p.resumes) end = join(end, tally, line('resume', tone, seed + 'rs', {}));
+    if (p.resumes) end = join(end, tally, full(line('resume', tone, seed + 'rs', {})));
   } else if (p.ko) {
     const loser = p.ko === 'a' ? na : nb, winner = p.ko === 'a' ? nb : na;
     const wonKos = p.ko === 'a' ? kb : ka, lostKos = p.ko === 'a' ? ka : kb;
     if (p.resumes) {
       // Le duel reprend demain : le K.O. marque un point, il ne donne pas le round.
-      end = join(line('koPoint', tone, seed + 'ko', { W: winner, L: loser }), wonKos + lostKos > 1 ? tally : '', line('resume', tone, seed + 'rs', {}));
+      end = join(line('koPoint', tone, seed + 'ko', { W: winner, L: loser }), wonKos + lostKos > 1 ? tally : '', full(line('resume', tone, seed + 'rs', {})));
     } else if (lostKos > wonKos) {
       // K.O. du dernier soir, mais l'autre camp en a marqué davantage : le round est pour lui.
       end = join(line('koPoint', tone, seed + 'ko', { W: winner, L: loser }), koVerdict());

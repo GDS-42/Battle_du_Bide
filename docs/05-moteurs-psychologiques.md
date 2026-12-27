@@ -58,7 +58,7 @@ Chaque famille de la partie 3 suit le même plan : **le mécanisme** (ce que dit
 | IMC en clair, prochain palier en kilos, jauge depuis le poids de départ | Objectif précis et proche, progression entamée | Psychologie de la motivation, comportement du consommateur | Locke & Latham, 2002 ; Kivetz et al., 2006 ; Nunes & Drèze, 2006 | 🟡 Plausible | [3.8](#38-compétence-et-équité) |
 | Écran « Coup chargé », combat le soir même | Récompense immédiate contre la préférence pour le présent | Économie comportementale | Ainslie, 1975 ; O'Donoghue & Rabin, 1999 | 🟡 Plausible | [3.2](#32-le-présent-contre-le-futur) |
 | Résultats secrets jusqu'à l'heure du combat, compte à rebours | Curiosité, anticipation | Psychologie cognitive, neurosciences | Loewenstein, 1994 ; Knutson et al., 2001 | 🟠 Pari | [3.2](#32-le-présent-contre-le-futur) |
-| Rounds de 7 jours, vie remise à 100 PV | Effet « nouveau départ » | Économie comportementale | Dai, Milkman & Riis, 2014 | 🟡 Plausible | [3.2](#32-le-présent-contre-le-futur) |
+| Rounds de 7 jours, vie remise à 150 PV | Effet « nouveau départ » | Économie comportementale | Dai, Milkman & Riis, 2014 | 🟡 Plausible | [3.2](#32-le-présent-contre-le-futur) |
 | Barre de vie à défendre | Aversion à la perte | Économie comportementale | Kahneman & Tversky, 1979 ; Patel et al., 2016 | 🟡 Plausible | [3.3](#33-la-peur-de-perdre) |
 | Gants dorés, ceinture à défendre | Effet de dotation | Économie comportementale | Kahneman, Knetsch & Thaler, 1990 | 🟠 Pari | [3.3](#33-la-peur-de-perdre) |
 | Heure de pesée choisie, rappel du matin | Intention de mise en œuvre, déclencheur | Psychologie de la motivation | Gollwitzer & Sheeran, 2006 | 🟢 Établi | [3.4](#34-lhabitude) |
@@ -117,8 +117,8 @@ Deux autres ressorts jouent sur le temps :
 - **« Coup chargé »** : dans la minute qui suit la pesée, un écran montre ce qu'elle rapporte (jab, crochet, jauge de super, série).
 - **Le combat a lieu le soir même.** La récompense est à moins de 24 heures, pas à trois mois.
 - **Le suspense** : jusqu'à l'heure du combat, on sait qui s'est pesé, mais pas ce que valent les coups. Un compte à rebours indique le temps qu'il reste.
-- **Chaque round est un nouveau départ** : la vie repart à 100 PV et le crochet se mesure par rapport au plus bas du round. Une mauvaise semaine n'hypothèque pas la suivante. L'organisateur peut faire démarrer la battle un lundi pour profiter du repère du calendrier.
-- **On se relève d'un K.O. dès le lendemain** : les deux camps repartent à 100 PV, et le K.O. compte un point dans le round. Un K.O. qui arrêtait le round privait les deux joueurs de leur combat du soir, c'est-à-dire de la récompense immédiate, jusqu'à la semaine suivante. C'est une règle de jeu, pas un résultat de recherche : elle protège le rendez-vous quotidien, et d'abord pour celui qui vient de tomber.
+- **Chaque round est un nouveau départ** : la vie repart à 150 PV et le crochet se mesure par rapport au plus bas du round. Une mauvaise semaine n'hypothèque pas la suivante. L'organisateur peut faire démarrer la battle un lundi pour profiter du repère du calendrier.
+- **On se relève d'un K.O. dès le lendemain** : les deux camps repartent à 150 PV, et le K.O. compte un point dans le round. Un K.O. qui arrêtait le round privait les deux joueurs de leur combat du soir, c'est-à-dire de la récompense immédiate, jusqu'à la semaine suivante. C'est une règle de jeu, pas un résultat de recherche : elle protège le rendez-vous quotidien, et d'abord pour celui qui vient de tomber.
 
 **Limites.** Ces théories sont solides, mais aucune ne dit qu'un coup de poing virtuel pèse autant qu'une récompense réelle. L'étude de Dai et al. porte sur des données d'archives et sur les repères naturels du calendrier : un début de round est un repère fabriqué. Le lien entre suspense et retour dans l'app est un pari.
 
@@ -130,7 +130,7 @@ Un essai l'a appliqué à l'activité physique (Patel et al., 2016, 281 particip
 
 **Dans le jeu.**
 
-- **La barre de vie** : 100 PV sont donnés au début de chaque round, et on les défend. C'est le cadrage en perte, traduit en jeu de combat.
+- **La barre de vie** : 150 PV sont donnés au début de chaque round, et on les défend. C'est le cadrage en perte, traduit en jeu de combat.
 - **La série** (combo) : plus elle est longue, plus la rompre coûte.
 - **Les gants dorés** s'obtiennent à 21 jours de série et se perdent si elle casse. L'aide le dit : ils restent dorés « tant que ta série tient ».
 - **La ceinture se défend** : le champion la garde tant que sa tendance reste à ±1 % de son niveau de fin de battle et qu'il se pèse au moins 5 jours sur 7.
@@ -268,7 +268,7 @@ S'engager devant les autres met aussi en jeu sa « face » : l'image de soi que 
 **Dans le jeu.**
 
 - **L'équité.** Tout est exprimé en % du poids de départ et calculé sur la tendance lissée. Une pesée faite après l'heure du combat ne frappe pas ce soir-là, et un combat révélé ne change plus. Le Bide, qui complète le tableau quand le nombre de camps est impair, frappe comme la moyenne des autres camps du soir, avec un minimum de 4 PV.
-- **Des écarts serrés.** Chaque round repart à 100 PV et le crochet se mesure par rapport au plus bas du round : un joueur distancé au classement peut gagner le round suivant. Dans un round, celui qui est mis K.O. se relève le lendemain à 100 PV et peut rendre le K.O.
+- **Des écarts serrés.** Chaque round repart à 150 PV et le crochet se mesure par rapport au plus bas du round : un joueur distancé au classement peut gagner le round suivant. Dans un round, celui qui est mis K.O. se relève le lendemain barre pleine et peut rendre le K.O.
 - **Plusieurs façons d'être bon.** Les 21 badges couvrent la régularité, la progression, le sport et le combat. Se peser donne toujours un jab, même quand le poids stagne.
 - **Des objectifs précis et proches** : le prochain palier du combo, la jauge de super, le badge suivant avec son compteur, et le **prochain palier d'IMC**, converti en kilos. Sa jauge part du poids de départ : la progression affichée est déjà entamée ([3.4](#34-lhabitude)). Franchir un palier donne un badge, et l'écran « Transformation ! » annonce le suivant.
 - **L'autonomie** : un combattant à soi, un super déclenché le soir que l'on choisit, et pour l'organisateur le format, l'enjeu, le ton et la date de départ.

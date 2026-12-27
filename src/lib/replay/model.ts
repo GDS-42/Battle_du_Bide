@@ -20,10 +20,12 @@ export interface Scene {
   revived: boolean;
   a: SideView;
   b: SideView;
+  /** PV d'une barre pleine dans ce round. */
+  hpMax: number;
   hpBefore: { a: number; b: number };
   hpAfter: { a: number; b: number };
   ko: 'a' | 'b' | 'both' | null;
-  /** Reprise après un K.O. de la veille : les deux camps repartent à 100 PV. */
+  /** Reprise après un K.O. de la veille : les deux camps repartent barre pleine. */
   fresh: boolean;
   /**
    * K.O. marqués par chaque camp dans le round : avant ce combat, et après. `show` : le score s'affiche (règle « on se

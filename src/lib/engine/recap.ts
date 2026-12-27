@@ -27,11 +27,13 @@ export interface RoundRecap {
   ko: boolean;
   /** K.O. marqués dans le round par chaque camp. */
   kos: { me: number; opp: number };
-  /** Un K.O. vient de tomber : le duel reprend au prochain combat, 100 PV partout. */
+  /** Un K.O. vient de tomber : le duel reprend au prochain combat, barres pleines. */
   resuming: boolean;
   mySide: string;
   oppSide: string;
   hp: { me: number; opp: number };
+  /** PV d'une barre pleine dans ce round. */
+  hpMax: number;
   damage: { me: number; opp: number };
   /** Soirs déjà joués dans ce round (7 quand il est terminé sans K.O.). */
   days: number;
@@ -122,6 +124,7 @@ export function roundRecap(state: BattleState, userId: string, roundIndex: numbe
     resuming: pair.resuming,
     mySide: mine.id, oppSide: pair[opp],
     hp: { me: Math.max(0, Math.round(pair.hp[me])), opp: Math.max(0, Math.round(pair.hp[opp])) },
+    hpMax: pair.hpMax,
     damage: { me: Math.round(pair.damage[me]), opp: Math.round(pair.damage[opp]) },
     days, weighIns, late, bestHit: Math.round(bestHit), crochets, supers, sports, off, combo, lossPct,
     nextOpponent,
