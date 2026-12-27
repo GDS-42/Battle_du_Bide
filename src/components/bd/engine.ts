@@ -3,6 +3,7 @@
 //
 // Ce module ne touche au navigateur qu'à l'intérieur de createStage() : il peut donc être importé sans risque,
 // et n'est chargé qu'au clic sur « Lancer le combat ». Tout texte venu d'un joueur est posé par textContent.
+import { stickerUrl } from '@/lib/art';
 import { assetsOf, BD_BOSS, BD_CAST, faceFor, faceUrl, poseFor, spriteUrl, tintHex, tintable } from '@/lib/fighter/bd';
 import { SPRITES, type FaceMeta, type PoseMeta } from '@/lib/fighter/bd-sprites';
 import type { SpriteLook } from '@/lib/fighter/types';
@@ -36,8 +37,6 @@ const STAR = 'M0 -9L2.2 -2.2L9 0L2.2 2.2L0 9L-2.2 2.2L-9 0L-2.2 -2.2Z';
 const STAR5 = 'M0 -9L2.6 -3.6L8.6 -2.8L4.2 1.4L5.3 7.3L0 4.5L-5.3 7.3L-4.2 1.4L-8.6 -2.8L-2.6 -3.6Z';
 const FLAME = 'M100 252C40 252 14 214 22 168C26 190 38 196 44 186C30 140 52 104 64 78C62 110 72 126 82 122C74 76 92 40 104 8C108 46 128 70 124 116C136 110 142 92 140 70C160 100 172 140 160 180C168 178 176 166 178 150C192 200 164 252 100 252Z';
 const GP_BG: Record<string, [string, string]> = { defi: [MAG, '#5A2A7A'], rage: [ORANGE, '#D22B3A'], panique: ['#5A2A7A', '#2A1548'], impact: [CREAM, SUN], sonne: ['#2BB5FF', '#5A2A7A'], rire: [SUN, ORANGE], blase: [LILAS, '#5A2A7A'] };
-// Gants dorés (série de 21 jours) : la même médaille que sur le combattant au repos (BdFighter), à hauteur de taille.
-const MEDAL = `<svg data-reward="gants" viewBox="-18 -18 36 36" width="34" height="34" style="position:absolute;left:1px;top:83.5px;overflow:visible"><circle r="16" style="fill:${CREAM};stroke:${INK};stroke-width:3"/><circle r="11.5" style="fill:none;stroke:${GOLD};stroke-width:2"/><g transform="translate(-1 1) scale(.5)"><path d="M -12 -13 C 1 -19 19 -14 19 0 C 19 14 4 17 -10 14 Z" style="fill:${GOLD};stroke:${INK};stroke-width:4.5;stroke-linejoin:round"/><path d="M -20 -10 L -11 -11 L -11 11 L -20 10 Z" style="fill:${CREAM};stroke:${INK};stroke-width:4;stroke-linejoin:round"/></g><path d="M11 -17 L12.6 -12.6 L17 -11 L12.6 -9.4 L11 -5 L9.4 -9.4 L5 -11 L9.4 -12.6 Z" style="fill:${GOLD};stroke:${INK};stroke-width:1.4;stroke-linejoin:round"/></svg>`;
 const PARTNER_POSES = ['garde', 'touche', 'ko', 'victoire'];
 const ABORT = Symbol('abort');
 const fl = (c: string, w: number) => `fill:${c};stroke:${INK};stroke-width:${w};stroke-linejoin:round`;
@@ -115,7 +114,13 @@ export function createStage(root: HTMLElement, deps: StageDeps): Stage {
       if (only && !only.includes(name)) continue;
       poses[name] = poseEl(look, name, meta); fig.appendChild(poses[name]);
     }
-    if (look.gold && !only) fig.appendChild(h(MEDAL));
+    if (look.gold && !only) {
+      // Gants dorés (série de 21 jours) : la même paire, au même endroit que sur le combattant au repos (BdFighter).
+      const gloves = image(stickerUrl('gants'), images);
+      gloves.dataset.reward = 'gants';
+      Object.assign(gloves.style, { position: 'absolute', left: `${FW / 2 - 54}px`, top: `${GY - 96}px`, width: '40px', height: '40px', maxWidth: 'none' });
+      fig.appendChild(gloves);
+    }
     return { fig, poses };
   }
   const show = (poses: Record<string, HTMLElement>, name: string) => { for (const [p, e] of Object.entries(poses)) e.classList.toggle('on', p === name); };
@@ -143,8 +148,8 @@ export function createStage(root: HTMLElement, deps: StageDeps): Stage {
   const meta = (F: Fighter, pose = F.pose) => poseFor(F.look.who, pose).meta;
   const swap = (F: Fighter, pose: string) => {
     F.pose = poseFor(F.look.who, pose).pose; show(F.poses, F.pose);
-    const medal = F.fig.querySelector<SVGElement>('[data-reward="gants"]');
-    if (medal) medal.style.visibility = F.pose === 'ko' || F.pose === 'vol' ? 'hidden' : '';
+    const gloves = F.fig.querySelector<HTMLElement>('[data-reward="gants"]');
+    if (gloves) gloves.style.visibility = F.pose === 'ko' || F.pose === 'vol' ? 'hidden' : '';
   };
   const partnerPose = (F: Fighter, pose: string) => { if (F.partner) show(F.partner.poses, F.partner.poses[pose] ? pose : 'garde'); };
   const mvT = (F: Fighter, p: Pt) => `translate(${(p.x * F.dir).toFixed(1)}px,${(-p.y).toFixed(1)}px)`;

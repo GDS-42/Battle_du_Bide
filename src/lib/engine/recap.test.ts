@@ -64,7 +64,7 @@ describe('roundRecap', () => {
     expect(rk).toMatchObject({ result: 'loss', ko: true, kos: { me: 0, opp: 1 }, resuming: false });
     expect(rk.hp.me).toBe(0);
     expect(rk.days).toBeLessThan(7);
-    expect(resultLabel(rk).text).toBe('K.O.…');
+    expect(resultLabel(rk).text).toBe('MIS K.O.');
     const flat = duel([...series('marc', START, 7, 100, 0), ...series('julie', START, 7, 70, 0)]);
     expect(roundRecap(simulateBattle(flat, addDays(START, 6)), 'marc', 0, 2)!.result).toBe('draw');
   });
@@ -88,7 +88,7 @@ describe('roundRecap', () => {
     expect(resultLabel(marc).text).toBe('VICTOIRE PAR K.O. !');
     expect(julie).toMatchObject({ result: 'loss', ko: true });
     expect(julie.feats).not.toContain('ko');
-    expect(resultLabel(julie).text).toBe('K.O.…');
+    expect(resultLabel(julie).text).toBe('MIS K.O.');
   });
 
   it('sait quel soir le round s’est terminé : le 7e, ou le soir du K.O. sous l’ancienne règle seulement', () => {

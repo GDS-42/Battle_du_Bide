@@ -1,4 +1,5 @@
 // Palmarès et badges d'un joueur : calculés à partir de ses pesées et de ses battles, jamais stockés. Pur et testé.
+import type { StickerName } from '../art';
 import { BOSS_ID, isOffDay } from './rules';
 import { stepsAhead, stepsCrossed } from './silhouette';
 import type { BattleState } from './types';
@@ -119,8 +120,8 @@ export interface BadgeDef {
   name: string;
   /** Ce qu'il faut faire pour l'obtenir. */
   how: string;
-  /** Nom d'une icône de `components/ui`. */
-  icon: 'scale' | 'fire' | 'glove' | 'clock' | 'zap' | 'trophy' | 'ring' | 'check' | 'play' | 'run' | 'dumbbell' | 'medal';
+  /** Vignette du badge. */
+  art: StickerName;
   group: BadgeGroup;
   /** Valeur actuelle et palier à atteindre. */
   value: (c: Career) => number;
@@ -133,28 +134,28 @@ export interface BadgeDef {
 const count = (key: keyof Career) => (c: Career) => c[key];
 
 export const BADGES: BadgeDef[] = [
-  { key: 'first-weigh', name: 'Première pesée', how: 'Monte sur la balance une première fois.', icon: 'scale', group: 'regularite', value: count('weighIns'), goal: 1 },
-  { key: 'streak-7', name: 'Semaine parfaite', how: 'Une série de 7 jours de pesée.', icon: 'fire', group: 'regularite', value: count('bestStreak'), goal: 7, unit: 'jours' },
-  { key: 'streak-21', name: 'Gants dorés', how: 'Une série de 21 jours : tes gants deviennent dorés tant qu’elle tient.', icon: 'glove', group: 'regularite', value: count('bestStreak'), goal: 21, unit: 'jours' },
-  { key: 'streak-50', name: 'Métronome', how: 'Une série de 50 jours de pesée.', icon: 'clock', group: 'regularite', value: count('bestStreak'), goal: 50, unit: 'jours' },
-  { key: 'kg-1', name: 'Premier kilo', how: 'Ta tendance a baissé d’1 kg depuis ta première pesée.', icon: 'zap', group: 'progression', value: count('lostKg'), goal: 1, unit: 'kg' },
-  { key: 'pct-2', name: 'Cap des 2 %', how: 'Ta tendance a baissé de 2 % depuis ta première pesée.', icon: 'zap', group: 'progression', value: count('lostPct'), goal: 2, unit: '%' },
-  { key: 'pct-5', name: 'Cap des 5 %', how: 'Ta tendance a baissé de 5 % depuis ta première pesée.', icon: 'zap', group: 'progression', value: count('lostPct'), goal: 5, unit: '%' },
-  { key: 'pct-10', name: 'Cap des 10 %', how: 'Ta tendance a baissé de 10 % depuis ta première pesée.', icon: 'trophy', group: 'progression', value: count('lostPct'), goal: 10, unit: '%' },
+  { key: 'first-weigh', name: 'Première pesée', how: 'Monte sur la balance une première fois.', art: 'cloche', group: 'regularite', value: count('weighIns'), goal: 1 },
+  { key: 'streak-7', name: 'Semaine parfaite', how: 'Une série de 7 jours de pesée.', art: 'flamme', group: 'regularite', value: count('bestStreak'), goal: 7, unit: 'jours' },
+  { key: 'streak-21', name: 'Gants dorés', how: 'Une série de 21 jours : tes gants deviennent dorés tant qu’elle tient.', art: 'gants', group: 'regularite', value: count('bestStreak'), goal: 21, unit: 'jours' },
+  { key: 'streak-50', name: 'Métronome', how: 'Une série de 50 jours de pesée.', art: 'metronome', group: 'regularite', value: count('bestStreak'), goal: 50, unit: 'jours' },
+  { key: 'kg-1', name: 'Premier kilo', how: 'Ta tendance a baissé d’1 kg depuis ta première pesée.', art: 'poids', group: 'progression', value: count('lostKg'), goal: 1, unit: 'kg' },
+  { key: 'pct-2', name: 'Cap des 2 %', how: 'Ta tendance a baissé de 2 % depuis ta première pesée.', art: 'bronze', group: 'progression', value: count('lostPct'), goal: 2, unit: '%' },
+  { key: 'pct-5', name: 'Cap des 5 %', how: 'Ta tendance a baissé de 5 % depuis ta première pesée.', art: 'argent', group: 'progression', value: count('lostPct'), goal: 5, unit: '%' },
+  { key: 'pct-10', name: 'Cap des 10 %', how: 'Ta tendance a baissé de 10 % depuis ta première pesée.', art: 'or', group: 'progression', value: count('lostPct'), goal: 10, unit: '%' },
   // Paliers d'IMC : montrés seulement à qui en a devant lui. Un joueur parti en forme équilibrée n'a rien à viser plus bas.
-  { key: 'step-1', name: 'Palier franchi', how: 'Ta tendance a franchi un palier d’IMC depuis ta première pesée.', icon: 'zap', group: 'progression', value: count('steps'), goal: 1, available: (c) => c.stepsPossible >= 1 },
-  { key: 'step-2', name: 'Deux paliers', how: 'Ta tendance a franchi 2 paliers d’IMC depuis ta première pesée.', icon: 'trophy', group: 'progression', value: count('steps'), goal: 2, unit: 'paliers', available: (c) => c.stepsPossible >= 2 },
-  { key: 'sport-1', name: 'Première suée', how: 'Déclare une première séance de sport.', icon: 'run', group: 'sport', value: count('sports'), goal: 1 },
-  { key: 'sport-10', name: 'Ça chauffe', how: '10 séances de sport.', icon: 'dumbbell', group: 'sport', value: count('sports'), goal: 10, unit: 'séances' },
-  { key: 'sport-30', name: 'Machine', how: '30 séances de sport.', icon: 'medal', group: 'sport', value: count('sports'), goal: 30, unit: 'séances' },
-  { key: 'first-crochet', name: 'Premier crochet', how: 'Place un crochet : ta tendance passe sous ton plus bas du round.', icon: 'glove', group: 'combat', value: count('crochets'), goal: 1 },
-  { key: 'first-super', name: 'Super !', how: 'Déclenche ton super une première fois.', icon: 'zap', group: 'combat', value: count('supers'), goal: 1 },
-  { key: 'first-round', name: 'Premier round', how: 'Gagne un round.', icon: 'ring', group: 'combat', value: count('roundsWon'), goal: 1 },
-  { key: 'rounds-5', name: 'Cinq rounds', how: 'Gagne 5 rounds, toutes battles confondues.', icon: 'ring', group: 'combat', value: count('roundsWon'), goal: 5, unit: 'rounds' },
-  { key: 'first-ko', name: 'K.O. !', how: 'Mets un adversaire K.O.', icon: 'play', group: 'combat', value: count('kos'), goal: 1 },
-  { key: 'boss', name: 'Tombeur du Bide', how: 'Gagne un round contre Le Bide.', icon: 'check', group: 'combat', value: count('bossWins'), goal: 1 },
-  { key: 'comeback', name: 'Remontée', how: 'Gagne un round où tu étais mené à mi-parcours.', icon: 'fire', group: 'combat', value: count('comebacks'), goal: 1 },
-  { key: 'belt', name: 'Ceinture', how: 'Remporte une battle : ton combattant porte la ceinture de champion.', icon: 'trophy', group: 'combat', value: count('belts'), goal: 1 }
+  { key: 'step-1', name: 'Palier franchi', how: 'Ta tendance a franchi un palier d’IMC depuis ta première pesée.', art: 'escabeau', group: 'progression', value: count('steps'), goal: 1, available: (c) => c.stepsPossible >= 1 },
+  { key: 'step-2', name: 'Deux paliers', how: 'Ta tendance a franchi 2 paliers d’IMC depuis ta première pesée.', art: 'marches', group: 'progression', value: count('steps'), goal: 2, unit: 'paliers', available: (c) => c.stepsPossible >= 2 },
+  { key: 'sport-1', name: 'Première suée', how: 'Déclare une première séance de sport.', art: 'serviette', group: 'sport', value: count('sports'), goal: 1 },
+  { key: 'sport-10', name: 'Ça chauffe', how: '10 séances de sport.', art: 'muscu', group: 'sport', value: count('sports'), goal: 10, unit: 'séances' },
+  { key: 'sport-30', name: 'Machine', how: '30 séances de sport.', art: 'fusee', group: 'sport', value: count('sports'), goal: 30, unit: 'séances' },
+  { key: 'first-crochet', name: 'Premier crochet', how: 'Place un crochet : ta tendance passe sous ton plus bas du round.', art: 'crochet', group: 'combat', value: count('crochets'), goal: 1 },
+  { key: 'first-super', name: 'Super !', how: 'Déclenche ton super une première fois.', art: 'eclair', group: 'combat', value: count('supers'), goal: 1 },
+  { key: 'first-round', name: 'Premier round', how: 'Gagne un round.', art: 'lauriers', group: 'combat', value: count('roundsWon'), goal: 1 },
+  { key: 'rounds-5', name: 'Cinq rounds', how: 'Gagne 5 rounds, toutes battles confondues.', art: 'coupe', group: 'combat', value: count('roundsWon'), goal: 5, unit: 'rounds' },
+  { key: 'first-ko', name: 'K.O. !', how: 'Mets un adversaire K.O.', art: 'etoiles', group: 'combat', value: count('kos'), goal: 1 },
+  { key: 'boss', name: 'Tombeur du Bide', how: 'Gagne un round contre Le Bide.', art: 'masque', group: 'combat', value: count('bossWins'), goal: 1 },
+  { key: 'comeback', name: 'Remontée', how: 'Gagne un round où tu étais mené à mi-parcours.', art: 'tabouret', group: 'combat', value: count('comebacks'), goal: 1 },
+  { key: 'belt', name: 'Ceinture', how: 'Remporte une battle : ton combattant porte la ceinture de champion.', art: 'ceinture', group: 'combat', value: count('belts'), goal: 1 }
 ];
 
 export interface BadgeState { def: BadgeDef; earned: boolean; value: number }

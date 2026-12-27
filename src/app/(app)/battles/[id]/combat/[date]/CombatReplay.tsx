@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toggleReaction } from '@/app/actions/battle';
 import type { Stage, StageSide } from '@/components/bd/engine';
 import { Fighter } from '@/components/Fighter';
-import { Burst, HpBar, Icon, RingScene } from '@/components/ui';
+import { Burst, HpBar, Icon, RingScene, SectionTitle, Sticker } from '@/components/ui';
 import { assetsOf } from '@/lib/fighter/bd';
 import type { FighterRender } from '@/lib/fighter/types';
 import { actorsOf, toBeats, type Beat, type Scene, type SideView } from '@/lib/replay/model';
@@ -52,15 +52,16 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * - le combat animé du look « BD » (`bd`), joué par un moteur chargé au clic. Au moindre défaut (dessin manquant,
  *   moteur qui ne se charge pas, mouvement réduit demandé), le replay sobre reprend la main.
  */
-export function CombatReplay({ battleId, title, round, day, when, dateLabel, scenes, reactions, target, lastOfRound, recapHref, bd = false }: {
+export function CombatReplay({ battleId, title, round, day, when, dateLabel, scenes, reactions, target, lastOfRound, recapHref, bd = false, flame = 0 }: {
   battleId: string; title: string; round: number; day: number; when: string; dateLabel: string;
-  scenes: Scene[]; reactions: Reaction[]; target: string; lastOfRound: boolean; recapHref: string | null; bd?: boolean;
+  scenes: Scene[]; reactions: Reaction[]; target: string; lastOfRound: boolean; recapHref: string | null; bd?: boolean; flame?: number;
 }) {
   const [idx, setIdx] = useState(0);
   const [step, setStep] = useState(0);
   const [started, setStarted] = useState(false);
   const [sound, setSound] = useState(true);
   const [shake, setShake] = useState(0);
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set()); // combats déjà regardés (ou passés) : leur score peut s'afficher
   // Combat animé : `sober` = replay sobre ; `live` = le moteur tient la scène ; `anim` = avancement de l'animation en cours.
   const [sober, setSober] = useState(() => !bd || !scenes.every((sc) => stageSide(sc.a) && stageSide(sc.b)));
   const [live, setLive] = useState(false);
@@ -74,6 +75,7 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
   const s = scenes[idx];
 
   useEffect(() => { setSound(soundOn()); }, []);
+  useEffect(() => { if (step === 3) setSeen((v) => (v.has(s.key) ? v : new Set(v).add(s.key))); }, [step, s.key]);
   useEffect(() => { if (reducedMotion()) setSober(true); }, []);
   // Les dessins du premier combat se chargent pendant que le joueur lit l'écran : le combat démarre sans attendre.
   // De simples images, pas le moteur ; rien en mode sobre ni quand le téléphone économise les données.
@@ -220,15 +222,16 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
   // Score aux K.O. du round : celui d'avant le combat, puis celui d'après une fois le résultat connu.
   const kos = step >= 3 ? s.kos.after : s.kos.before;
   const restOf = (me: 'a' | 'b'): RestPose => (step < 3 || !s.ko ? 'garde' : s.ko === me || s.ko === 'both' ? 'ko' : 'victoire');
+  // Avant le départ : les deux combattants restent visibles, le bouton est à leurs pieds.
   const startOverlay = !started ? (
-    <div className="absolute inset-0 z-30 grid place-items-center bg-encre/55 px-6 text-center">
-      <div className="flex flex-col items-center gap-3">
-        <div className="font-display text-[22px] text-soleil">{s.idle ? (s.revived ? 'Pas de combat ce soir-là' : 'Ce duel est déjà plié') : s.fresh ? 'Nouvelle manche : 100 PV partout' : 'Le combat est prêt'}</div>
-        <button type="button" onClick={() => start()} className="btn btn-soleil min-h-14 px-6 text-[22px]">
-          <Icon name="play" size={22} /> {s.idle ? 'VOIR LE RÉSULTAT' : 'LANCER LE COMBAT'}
-        </button>
-        <span className="text-[13px] text-lilas">{dateLabel}</span>
+    <div className="absolute inset-0 z-30 flex flex-col items-center justify-between bg-gradient-to-b from-encre/60 via-encre/0 via-40% to-encre/85 px-4 pb-4 pt-3 text-center">
+      <div>
+        <div className="stroke-text font-display text-[23px] leading-tight text-soleil">{s.idle ? (s.revived ? 'Pas de combat ce soir-là' : 'Ce duel est déjà plié') : s.fresh ? 'Nouvelle manche : 100 PV partout' : dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</div>
+        <div className="stroke-text text-[14px] font-bold">{s.idle || s.fresh ? dateLabel : `Round ${round} · jour ${day}`}</div>
       </div>
+      <button type="button" onClick={() => start()} className="btn btn-soleil min-h-14 px-6 text-[23px]">
+        <Icon name="play" size={22} /> {s.idle ? 'VOIR LE RÉSULTAT' : 'LANCER LE COMBAT'}
+      </button>
     </div>
   ) : null;
 
@@ -237,41 +240,32 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
       <header className="flex flex-col gap-2 bg-encre px-3.5 pb-3 pt-[max(14px,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between text-[12px] font-bold tracking-[0.12em] text-lilas">
           <a href={`/battles/${battleId}`} className="flex min-h-11 items-center gap-1 text-creme" aria-label="Retour au ring"><Icon name="back" size={18} /> RING</a>
-          <span className="truncate px-2">{title.toUpperCase()}</span>
+          <span className="flex min-w-0 flex-col items-center px-2 leading-tight"><span className="max-w-full truncate text-creme">{title.toUpperCase()}</span><span>{when}</span></span>
           <button type="button" onClick={toggleSound} className="grid size-11 place-items-center text-creme" aria-label={sound ? 'Couper le son' : 'Activer le son'} aria-pressed={sound}>
             <Icon name={sound ? 'sound' : 'mute'} size={20} />
           </button>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_58px_minmax(0,1fr)] items-center gap-2">
           <HpBar hp={hpA} ghost={lostA} label={`${s.a.name} : ${r(hpA)} PV`} />
-          <div className="grid size-[58px] place-items-center rounded-full border-[3px] border-creme bg-rouge leading-none">
-            <span className="font-display text-[12px]">ROUND</span>
-            <span className="font-sans text-[26px] font-black italic text-soleil">{round}</span>
+          <div className="grid size-[58px] place-content-center place-items-center rounded-full border-[3px] border-creme bg-rouge leading-none">
+            <span className="font-display text-[10px]">ROUND</span>
+            <span className="font-sans text-[24px] font-black italic text-soleil">{round}</span>
           </div>
           <HpBar hp={hpB} ghost={lostB} reverse label={`${s.b.name} : ${r(hpB)} PV`} />
         </div>
-        <div className="flex items-start justify-between">
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate font-display text-[20px] leading-none">{s.a.name.toUpperCase()} <span className="text-soleil">{r(hpA)}</span></span>
-            <span className="truncate text-[12px] text-lilas">{s.a.sub}</span>
-          </div>
-          <div className="flex shrink-0 flex-col items-center px-2 pt-1">
-            <span className="text-[12px] font-bold tracking-[0.12em] text-lilas">{when}</span>
-            {s.kos.show && kos.a + kos.b > 0 ? ( // jamais « 0 – 0 » : avant le premier K.O. du round, il annoncerait le K.O. du soir
-              <span className="font-display text-[14px] leading-tight text-soleil" aria-label={`K.O. marqués dans le round : ${s.a.name} ${kos.a}, ${s.b.name} ${kos.b}`}>K.O. {kos.a} – {kos.b}</span>
-            ) : null}
-          </div>
-          <div className="flex min-w-0 flex-col items-end">
-            <span className="truncate font-display text-[20px] leading-none"><span className="text-soleil">{r(hpB)}</span> {s.b.name.toUpperCase()}</span>
-            <span className="truncate text-[12px] text-lilas">{s.b.sub}</span>
-          </div>
+        <div className="flex items-start justify-between gap-2">
+          <Name side={s.a} hp={r(hpA)} />
+          {s.kos.show && kos.a + kos.b > 0 ? ( // jamais « 0 – 0 » : avant le premier K.O. du round, il annoncerait le K.O. du soir
+            <span className="shrink-0 pt-1 font-display text-[14px] leading-tight text-soleil" aria-label={`K.O. marqués dans le round : ${s.a.name} ${kos.a}, ${s.b.name} ${kos.b}`}>K.O. {kos.a} – {kos.b}</span>
+          ) : null}
+          <Name side={s.b} hp={r(hpB)} right />
         </div>
       </header>
 
       {sober ? (
       <div key={shake} className={shake ? 'animate-shake' : ''}>
-        <RingScene height={320}>
-          <div className="absolute inset-x-0 top-3.5 z-20 flex justify-center">
+        <RingScene height={320} flame={flame}>
+          <div className={`absolute inset-x-0 top-3.5 z-20 flex justify-center ${started ? '' : 'invisible'}`}>
             <div key={banner} className="animate-pop -skew-x-12 border-[3px] border-encre bg-rouge px-3 py-0.5 shadow-[4px_4px_0_#140A22]">
               <div className="skew-x-12 font-display text-[17px]">{banner}</div>
             </div>
@@ -296,7 +290,7 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
         </RingScene>
       </div>
       ) : (
-        <BdStage engineRef={engineRoot} live={live} a={s.a} b={s.b} poseA={restOf('a')} poseB={restOf('b')} banner={bdBanner}>
+        <BdStage engineRef={engineRoot} live={live} a={s.a} b={s.b} poseA={restOf('a')} poseB={restOf('b')} banner={started ? bdBanner : null} flame={flame}>
           {startOverlay}
         </BdStage>
       )}
@@ -311,32 +305,32 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
         <button type="button" onClick={skip} className="min-h-11 px-2 text-[13px] font-bold text-lilas underline" disabled={step === 3}>Passer</button>
       </div>
 
-      <section className="relative mx-3.5 mt-5 flex min-h-[132px] flex-col gap-2 rounded-2xl border-[3px] border-encre bg-violet px-4 pb-3.5 pt-5 shadow-[0_5px_0_#140A22]" aria-live="polite">
-        <div className="absolute -top-3.5 left-3.5 -skew-x-12 border-[3px] border-encre bg-soleil px-3 py-px">
-          <div className="flex skew-x-12 items-center gap-1.5 font-display text-[15px] text-encre"><Icon name="mic" size={16} /> AU MICRO</div>
+      <section className="mx-3.5 mt-4 flex items-end gap-2.5" aria-live="polite" aria-label="Au micro">
+        <Sticker name="micro" size={58} className="mb-1 shrink-0" />
+        <div className="bulle flex min-h-[84px] min-w-0 flex-1 flex-col justify-center gap-2 px-4 py-3">
+          {s.idle ? (
+            <p>
+              {s.revived
+                ? 'Ce duel a été arrêté par un K.O. plus tôt dans le round : pas de combat ce soir-là. Il reprend ensuite, 100 PV partout.'
+                : 'Ce duel s\'est terminé par K.O. plus tôt dans le round. Les deux camps récupèrent jusqu\'au prochain round.'}
+            </p>
+          ) : null}
+          {!s.idle && !shown.length ? <p>Le commentateur s'éclaircit la voix…</p> : null}
+          {shown.map((l, i) => (
+            <p key={i} className={`animate-rise ${l.c === 'end' ? 'border-t-2 border-encre/20 pt-2 font-bold' : ''}`}>
+              <Marked text={l.t} marks={[{ name: s.a.name, cls: 'text-[#B3132E]' }, { name: s.b.name, cls: 'text-[#0B5FA5]' }]} />
+            </p>
+          ))}
         </div>
-        {s.idle ? (
-          <p className="text-[15px] leading-snug text-lilas">
-            {s.revived
-              ? 'Ce duel a été arrêté par un K.O. plus tôt dans le round : pas de combat ce soir-là. Il reprend ensuite, 100 PV partout.'
-              : 'Ce duel s\'est terminé par K.O. plus tôt dans le round. Les deux camps récupèrent jusqu\'au prochain round.'}
-          </p>
-        ) : null}
-        {!s.idle && !shown.length ? <p className="text-[15px] leading-snug text-lilas">Le commentateur s'éclaircit la voix…</p> : null}
-        {shown.map((l, i) => (
-          <p key={i} className={`animate-pop text-[15px] leading-snug ${l.c === 'end' ? 'text-lilas' : ''}`}>
-            <Marked text={l.t} marks={[{ name: s.a.name, cls: 'text-soleil' }, { name: s.b.name, cls: 'text-[#2BB5FF]' }]} />
-          </p>
-        ))}
       </section>
 
       {step === 3 && recapHref && s.mine ? (
-        <a href={recapHref} className="btn btn-soleil mx-3.5 mt-4 text-[20px]"><Icon name="trophy" size={20} /> VOIR LE BILAN DU ROUND</a>
+        <a href={recapHref} className="btn btn-soleil mx-3.5 mt-4 text-[20px]"><Sticker name="coupe" size={32} /> VOIR LE BILAN DU ROUND</a>
       ) : null}
 
       {step === 3 ? (
-        <section className="mx-3.5 mt-4 flex flex-col gap-2">
-          <span className="label">Réagir au combat</span>
+        <section className="mx-3.5 mt-6 flex flex-col gap-2.5">
+          <SectionTitle>Réagir au combat</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {reactions.map((x) => (
               <form key={x.key} action={toggleReaction}>
@@ -353,13 +347,13 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
       ) : null}
 
       {scenes.length > 1 ? (
-        <section className="mx-3.5 mt-5 flex flex-col gap-2">
-          <span className="label">Les combats de la soirée</span>
+        <section className="mx-3.5 mt-6 flex flex-col gap-2.5">
+          <SectionTitle>Les combats de la soirée</SectionTitle>
           {scenes.map((sc, i) => (
             <button key={sc.key} type="button" onClick={() => start(i)}
               className={`flex min-h-12 items-center justify-between gap-2 rounded-2xl border-[3px] px-3 py-2 text-left ${i === idx ? 'border-soleil bg-violet' : 'border-encre bg-violet/60'}`}>
               <span className="min-w-0 truncate font-bold">{sc.a.name} <span className="text-lilas">vs</span> {sc.b.name}{sc.mine ? <span className="ml-2 text-[12px] text-soleil">TON DUEL</span> : null}</span>
-              <span className="shrink-0 font-display text-soleil">{sc.idle ? 'K.O. avant' : `${r(sc.hpAfter.a)} – ${r(sc.hpAfter.b)}`}</span>
+              <span className="shrink-0 font-display text-soleil">{sc.idle ? 'K.O. avant' : seen.has(sc.key) ? `${r(sc.hpAfter.a)} – ${r(sc.hpAfter.b)}` : 'À voir'}</span>
             </button>
           ))}
         </section>
@@ -368,9 +362,24 @@ export function CombatReplay({ battleId, title, round, day, when, dateLabel, sce
   );
 }
 
-/** Met en couleur le nom de chaque camp dans une phrase du commentateur (jaune à gauche, bleu à droite). */
+/** Nom, surnom et PV d'un camp : un nom trop long se coupe, jamais ses PV. */
+function Name({ side, hp, right = false }: { side: SideView; hp: number; right?: boolean }) {
+  return (
+    <div className={`flex min-w-0 flex-1 flex-col ${right ? 'items-end' : ''}`}>
+      <span className={`flex max-w-full items-baseline gap-1.5 font-display text-[20px] leading-none ${right ? 'flex-row-reverse' : ''}`}>
+        <span className="font-sans text-[24px] font-black italic text-soleil">{hp}</span>
+        <span className="min-w-0 truncate leading-tight">{side.name}</span>
+      </span>
+      <span className="max-w-full truncate text-[12px] text-lilas">{side.sub}</span>
+    </div>
+  );
+}
+
+/** Met en couleur le nom de chaque camp dans une phrase du commentateur (rouge à gauche, bleu à droite). */
 function Marked({ text, marks }: { text: string; marks: { name: string; cls: string }[] }) {
   const names = marks.map((m) => m.name).filter(Boolean);
+  // Espaces insécables à la française : ni « ! » ni « PV » seuls en début de ligne.
+  text = text.replace(/ (?=[!?:;%»])/g, '\u00a0').replace(/(\d) (?=PV)/g, '$1\u00a0').replace(/« /g, '«\u00a0');
   if (!names.length) return <>{text}</>;
   const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const parts = text.split(new RegExp(`(${names.map(esc).sort((x, y) => y.length - x.length).join('|')})`, 'g'));

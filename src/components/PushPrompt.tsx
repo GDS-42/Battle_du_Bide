@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Icon } from './ui';
+import { Sticker } from './ui';
 import { INSTALL_CLOSED_EVENT, installPending } from './InstallPrompt';
 
 function b64ToUint8(b64: string): Uint8Array<ArrayBuffer> {
@@ -40,13 +40,13 @@ export function PushPrompt({ vapidKey }: { vapidKey: string | null }) {
   return (
     <>
     {/* espace réservé : le contenu peut défiler au-dessus du bandeau */}
-    <div aria-hidden className="h-[96px]" />
-    <div role="region" aria-label="Notifications" className="fixed inset-x-0 bottom-[72px] z-30 mx-auto max-w-[520px] px-3 pb-[env(safe-area-inset-bottom)]">
+    <div aria-hidden className="h-[108px]" />
+    <div role="region" aria-label="Notifications" className="fixed inset-x-0 bottom-[92px] z-30 mx-auto max-w-[520px] px-3 pb-[env(safe-area-inset-bottom)]">
       <div className="card flex items-center gap-3 p-3">
-        <Icon name="bell" size={26} className="shrink-0 text-soleil" />
+        <Sticker name="cloche" size={44} className="shrink-0" />
         <p className="flex-1 text-[13px] leading-snug">Active les notifications pour ne rater ni la pesée ni le combat du soir.</p>
-        <button className="btn btn-soleil min-h-10 px-3 text-sm" onClick={async () => { await subscribePush(vapidKey!); dismiss(); }}>Activer</button>
-        <button className="pill min-h-10 px-3" onClick={dismiss} aria-label="Fermer">×</button>
+        <button className="btn btn-soleil min-h-11 px-3 text-sm" onClick={async () => { await subscribePush(vapidKey!); dismiss(); }}>Activer</button>
+        <button className="grid size-11 shrink-0 place-items-center text-[20px] font-bold text-lilas" onClick={dismiss} aria-label="Fermer">×</button>
       </div>
     </div>
     </>

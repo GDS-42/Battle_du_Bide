@@ -32,11 +32,11 @@ export function ShareRound({ imageUrl, filename, text }: { imageUrl: string; fil
   };
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" className="btn btn-soleil w-full text-[22px]" onClick={share} disabled={state === 'busy'}>
-        <Icon name="share" size={20} /> {state === 'busy' ? 'Préparation…' : 'PARTAGER MON BILAN'}
+      <button type="button" className="btn btn-soleil w-full px-2 text-[min(22px,5.6vw)]" onClick={share} disabled={state === 'busy'}>
+        <Icon name="share" size={20} /> {state === 'busy' ? 'Préparation…' : 'PARTAGER'}
       </button>
-      {state === 'saved' ? <p role="status" className="text-center text-sm text-neon">Image enregistrée : envoie-la à tes rivaux !</p> : null}
-      {state === 'error' ? <p role="alert" className="text-center text-sm text-[#FF8FA3]">Impossible de préparer l'image. Réessaie.</p> : null}
+      {state === 'saved' ? <p role="status" className="text-sm leading-snug text-neon">Image enregistrée : envoie-la à tes rivaux !</p> : null}
+      {state === 'error' ? <p role="alert" className="text-sm leading-snug text-[#FF8FA3]">Impossible de préparer l'image. Réessaie.</p> : null}
     </div>
   );
 }

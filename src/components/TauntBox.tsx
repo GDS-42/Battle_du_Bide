@@ -32,7 +32,7 @@ export function TauntBox({ battleId, suggestions }: { battleId: string; suggesti
       </form>
       <div className="flex flex-wrap gap-1.5" aria-label="Suggestions">
         {suggestions.map((s) => (
-          <button key={s} type="button" className="pill min-h-9 px-3 text-[13px]" onClick={() => { setText(s); input.current?.focus(); }}>{s}</button>
+          <button key={s} type="button" className="pill min-h-11 px-3 text-[13px]" onClick={() => { setText(s); input.current?.focus(); }}>{s}</button>
         ))}
       </div>
     </div>

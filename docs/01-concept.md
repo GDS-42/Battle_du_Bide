@@ -260,7 +260,7 @@ tendance_du_jour = tendance_d_hier + α × (pesée_du_jour − tendance_d_hier)
 
 ### 8.3 Ce qui s'ajoute au fil des battles
 
-- **Gants dorés** : à 21 jours de série (jours off en pause), les gants du combattant deviennent dorés (avec le look « BD » : une médaille dorée portée par le combattant). Ils le restent tant que la série tient : les perdre fait plus mal que ne pas les avoir.
+- **Gants dorés** : à 21 jours de série (jours off en pause), les gants du combattant deviennent dorés (avec le look « BD » : une paire de gants dorés pend à la taille du combattant). Ils le restent tant que la série tient : les perdre fait plus mal que ne pas les avoir.
 - **Ceinture de champion** : le vainqueur de sa dernière battle terminée la porte à la taille, visible de ses rivaux, tant que la défense tient (en solo).
 - **Badges** : 21 badges calculés à partir des pesées et des battles, jamais stockés. Régularité (première pesée, séries de 7, 21 et 50 jours), progression (premier kilo, −2 %, −5 %, −10 %, un palier d'IMC franchi, deux paliers), sport (1, 10 et 30 séances), combat (premier crochet, super, round gagné, cinq rounds, K.O., vainqueur du Bide, remontée, ceinture). Un joueur qui stagne en poids gagne quand même par sa régularité. Les deux badges de palier ne sont montrés qu'à un joueur qui a ce palier devant lui : parti d'un IMC de 23 ou moins, il ne les voit pas.
 - **Palmarès** dans le profil : pesées, série en cours et record, rounds gagnés, K.O. infligés, battles, ceintures. Un K.O. compte dès le soir où il tombe, même si le round continue ; le badge « K.O. ! » aussi.

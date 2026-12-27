@@ -1,13 +1,13 @@
 /* Combat animé du look « BD » (src/components/bd/). Tout est rangé sous .bdx et préfixé bdx- :
    rien ici ne peut toucher le reste du jeu, et rien du reste du jeu ne porte ces noms. */
 
-.bdx { position: relative; height: 320px; overflow: hidden; background: var(--color-violet) url(/bd/v1/decor.jpg) 50% 100% / cover no-repeat; font-family: var(--font-sans); isolation: isolate; }
+.bdx { position: relative; height: 320px; overflow: hidden; background: var(--color-violet) var(--decor, url(/bd/v1/decor.jpg)) 50% 100% / cover no-repeat; font-family: var(--font-sans); isolation: isolate; }
 .bdx-rest, .bdx-engine { position: absolute; inset: 0; }
 /* Le moteur recouvre la scène au repos dès qu'il a chargé ses dessins. */
 .bdx-engine { visibility: hidden; pointer-events: none; }
 .bdx-engine.live { visibility: visible; }
 .bdx-cam, .bdx-layer { position: absolute; inset: 0; }
-.bdx-cam { background: var(--color-violet) url(/bd/v1/decor.jpg) 50% 100% / cover no-repeat; }
+.bdx-cam { background: var(--color-violet) var(--decor, url(/bd/v1/decor.jpg)) 50% 100% / cover no-repeat; }
 .bdx-cam.neg { filter: invert(1) hue-rotate(180deg) contrast(1.25); }
 
 /* ---------- Combattants ---------- */

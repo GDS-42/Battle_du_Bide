@@ -1,65 +1,88 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { cancelSport, logSport } from '@/app/actions/sport';
 import { SPORT_KINDS, SPORT_MIN_MINUTES, SPORTS, type SportKind } from '@/lib/sport';
-import { Icon } from './ui';
+import { Icon, Sticker } from './ui';
 
 /**
  * Sport du jour : une séance par jour, déclarée d'un geste. Elle ajoute un uppercut au prochain combat.
  * `counts` : la séance frappe ce soir, demain (la cloche a déjà sonné), ou nulle part (pas de battle en cours).
+ * Deux présentations, une seule feuille de choix : la bande (écrans de pesée) et la tuile (carte « Ce soir » du ring).
  */
-export function SportBox({ done, canCancel, counts, damage }: { done: SportKind | null; canCancel: boolean; counts: 'soir' | 'demain' | null; damage: number }) {
-  const [open, setOpen] = useState(false);
+export function SportBox({ done, canCancel, counts, damage, tile = false }: { done: SportKind | null; canCancel: boolean; counts: 'soir' | 'demain' | null; damage: number; tile?: boolean }) {
+  const sheet = useRef<HTMLDialogElement>(null);
   const [busy, start] = useTransition();
   const [picked, setPicked] = useState<SportKind | null>(null);
   const when = counts === 'soir' ? 'ce soir' : counts === 'demain' ? 'demain soir' : null;
+  const open = () => sheet.current?.showModal();
+  const close = () => sheet.current?.close();
 
   const log = (kind: SportKind) => start(async () => {
     setPicked(kind);
     const f = new FormData();
     f.set('kind', kind);
     await logSport(f);
-    setOpen(false);
+    close();
     setPicked(null);
   });
 
-  if (done) {
-    return (
-      <section className="sport sport-done" aria-label="Sport du jour">
-        <span className="sport-disc"><Icon name={SPORTS[done].icon} size={26} /></span>
-        <div className="min-w-0 flex-1">
-          <div className="font-display text-[18px] leading-tight">Sport du jour : c’est fait !</div>
-          <div className="text-[13px] leading-snug">{when ? <>Uppercut chargé : <b>+{damage} PV {when}</b>.</> : 'Séance comptée pour tes badges.'}</div>
-        </div>
-        {canCancel ? (
-          <button type="button" disabled={busy} onClick={() => start(() => cancelSport())} className="min-h-11 shrink-0 px-1 text-[13px] font-bold underline">Annuler</button>
-        ) : <Icon name="check" size={24} className="shrink-0" />}
-      </section>
-    );
-  }
-
+  const gain = when ? `+${damage} PV ${when}` : 'compte pour tes badges';
   return (
-    <section className="sport flex-wrap" aria-label="Sport du jour">
-      <span className="sport-disc"><Icon name="run" size={26} /></span>
-      <div className="min-w-0 flex-1">
-        <div className="font-display text-[18px] leading-tight">Du sport aujourd’hui ?</div>
-        <div className="text-[13px] leading-snug text-lilas">{when ? <>Un uppercut en plus : <b className="text-cyan">+{damage} PV {when}</b>.</> : 'Chaque séance compte pour tes badges.'}</div>
-      </div>
-      <button type="button" aria-expanded={open} aria-controls="choix-sport" onClick={() => setOpen(!open)} className="btn btn-cyan min-h-11 shrink-0 px-3.5 text-[16px]">{open ? 'FERMER' : 'J’AI BOUGÉ'}</button>
-      {open ? (
-        <div id="choix-sport" className="flex w-full flex-col gap-2 pt-1">
-          <div className="grid grid-cols-4 gap-2">
-            {SPORT_KINDS.map((k) => (
-              <button key={k} type="button" disabled={busy} onClick={() => log(k)} aria-label={`Déclarer : ${SPORTS[k].label}`}
-                className={`sport-kind ${picked === k ? 'is-picked' : ''}`}>
-                <Icon name={SPORTS[k].icon} size={26} />
-                <span>{SPORTS[k].label}</span>
-              </button>
-            ))}
+    <>
+      {tile ? (
+        <button type="button" onClick={open} aria-haspopup="dialog" className="tuile" data-ton={done ? 'cyan' : undefined}>
+          <Sticker name={done ? SPORTS[done].art : 'uppercut'} size={58} />
+          <strong>{done ? SPORTS[done].label : 'Sport'}</strong>
+          <small className={done ? '' : 'text-cyan'}>{when ? `+${damage} PV${counts === 'demain' ? ' demain' : ''}` : 'pour tes badges'}</small>
+          {done ? <span className="sr-only">Séance déclarée</span> : null}
+          {done ? <Tick /> : null}
+        </button>
+      ) : (
+        <button type="button" onClick={open} aria-haspopup="dialog" className={`sport ${done ? 'sport-done' : ''}`}>
+          <Sticker name={done ? SPORTS[done].art : 'uppercut'} size={54} />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[19px] leading-tight">{done ? 'Sport du jour : c’est fait !' : 'Du sport aujourd’hui ?'}</span>
+            <span className="block text-[13.5px] leading-snug">{done ? <>{SPORTS[done].label} · {gain}</> : when ? <>Un uppercut en plus : <b className="text-cyan">{gain}</b></> : 'Chaque séance compte pour tes badges.'}</span>
+          </span>
+          <Icon name={done ? 'check' : 'plus'} size={26} className="shrink-0" />
+        </button>
+      )}
+
+      <dialog ref={sheet} className="feuille" aria-label="Sport du jour" onClick={(e) => { if (e.target === sheet.current) close(); }}>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="font-display text-[24px] leading-tight">{done ? 'Séance du jour' : 'Tu as fait quoi ?'}</div>
+              <p className="text-[14px] leading-snug text-lilas">{done
+                ? `${SPORTS[done].label} : ${gain}.`
+                : <>Au moins {SPORT_MIN_MINUTES} minutes, et ça compte : <b className="text-cyan">{gain}</b>. Une séance par jour, le repos fait aussi partie du jeu.</>}</p>
+            </div>
+            <button type="button" onClick={close} aria-label="Fermer" className="pill size-11 shrink-0 px-0 text-[18px]">×</button>
           </div>
-          <p className="text-[12.5px] leading-snug text-lilas">Au moins {SPORT_MIN_MINUTES} minutes, et ça compte. Une séance par jour : le repos fait aussi partie du jeu.</p>
+          {done ? (
+            canCancel
+              ? <button type="button" disabled={busy} onClick={() => start(async () => { await cancelSport(); close(); })} className="btn btn-ghost w-full text-base">Retirer cette séance</button>
+              : <p className="text-[14px] text-lilas">Un combat l’a déjà jouée : elle est acquise.</p>
+          ) : (
+            <div className="grid grid-cols-4 gap-2">
+              {SPORT_KINDS.map((k) => (
+                <button key={k} type="button" disabled={busy} onClick={() => log(k)} aria-label={`Déclarer : ${SPORTS[k].label}`}
+                  className={`sport-kind ${picked === k ? 'is-picked' : ''}`}>
+                  <Sticker name={SPORTS[k].art} size={50} />
+                  <span>{SPORTS[k].label}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      ) : null}
-    </section>
+      </dialog>
+    </>
+  );
+}
+
+/** Coche posée au coin d'une tuile faite. */
+export function Tick() {
+  return (
+    <span aria-hidden className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full border-[3px] border-encre bg-creme text-encre"><Icon name="check" size={15} /></span>
   );
 }

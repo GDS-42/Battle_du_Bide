@@ -31,9 +31,9 @@ Ses sources sont versionnées dans [`design/canvas/`](../design/canvas/), et l'a
 
 Les jetons sont déclarés dans [`src/app/globals.css`](../src/app/globals.css) (`@theme` de Tailwind v4) et utilisables partout (`bg-soleil`, `text-lilas`…).
 
-Le **ciel** est un dégradé en bandes franches (violet → magenta → orange → soleil), recouvert d'une trame de points. La **ville** est une silhouette d'immeubles violets aux fenêtres jaunes. Le **ring** a des poteaux jaunes et trois cordes (magenta, crème, bleu).
+Le décor est **peint** (encre et aquarelle, dans l'esprit des combattants) : le **ring** sur les toits au coucher du soleil, le **vestiaire** (pesée, profil, création du combattant) et la **façade de la salle** (connexion). Derrière les écrans, le fond de l'app est la nuit, avec une lueur magenta en haut et la trame de points d'une page de BD.
 
-La **flamme du ring** embellit ce décor par paliers, qui se cumulent : braseros allumés sur les poteaux (7 jours), guirlande de fanions et faisceaux de projecteurs (14 jours), cordes d'or et feu d'artifice (30 jours).
+La **flamme du ring** embellit le ring peint par paliers : braseros allumés sur les poteaux (7 jours), guirlandes de fanions et faisceaux de projecteurs (14 jours), cordes d'or et feu d'artifice (30 jours). Quatre images, un même cadrage : `ringDecor(palier)`, dans [`src/lib/art.ts`](../src/lib/art.ts).
 
 ## 3. Typographie
 
@@ -43,11 +43,24 @@ La **flamme du ring** embellit ce décor par paliers, qui se cumulent : braseros
 
 ## 4. Composants
 
-- **Boutons** : pilule épaisse, contour d'encre, ombre portée décalée vers le bas (`.btn`, variantes `-soleil`, `-magenta`, `-violet`, `-ghost`).
-- **Rubans** : bandeau penché (`skewX`) avec ombre dure, pour les titres de scène (« COUP CHARGÉ ! », « FIN DU ROUND »).
-- **Barres de vie** : biseautées, en miroir de chaque côté du médaillon « ROUND » ; la partie perdue ce soir reste rouge un instant.
+Tout est dans [`src/components/ui.tsx`](../src/components/ui.tsx) et dans les classes de [`src/app/globals.css`](../src/app/globals.css). Un écran se compose avec ces pièces, il n'en invente pas.
+
+- **Scène peinte** (`RingScene`) : `place` (ring, vestiaire, salle), `flame` (palier de la flamme), `voile` (assombrit le haut pour un titre ou des barres de vie). Elle ouvre l'écran ; ce qui s'affiche par-dessus est écrit avec un contour d'encre (`.stroke-text`, `.extrude`).
+- **Face-à-face** (`FaceOff`) : deux camps qui respirent, en grand ; en équipe, le second derrière le premier. **Médaillon** (`Portrait`) : le gros plan d'un combattant dans un rond, blasé tant qu'il ne s'est pas pesé.
+- **Trois surfaces**, de la plus forte à la plus discrète : l'**affiche** (`.affiche`, papier crème à trame orange, une ou deux par écran au plus : ce qu'il y a à voir ou à fêter), la **carte** (`.card`, violet en relief), le **cadre** (`.card-line`).
+- **Titre de section** (`SectionTitle`) : un éclat jaune penché, puis le titre ; une information à droite si besoin. Le `.label` en petites capitales est réservé aux champs et aux légendes.
+- **Tuiles** (`.tuile`) : les trois gestes du jour (pesée, sport, super). Sombre = à faire, pleine couleur et coche = fait.
+- **Vignettes** (`Sticker`) : objets peints à liseré blanc, comme des autocollants. Elles illustrent les badges, les sports, les nouvelles du fil. Toujours décoratives : le texte voisin dit la même chose. Pas encore obtenu : grisée (`off`).
+- **Icônes** (`Icon`) : réservées aux commandes (retour, aide, lecture, partage) et aux petites légendes.
+- **Boutons** : pilule épaisse, reflet franc en haut, ombre franche en bas (`.btn`, variantes `-soleil`, `-magenta`, `-violet`, `-cyan`, `-ghost`). Un seul bouton `soleil` en grand par écran.
+- **Bulles** (`.bulle`) : ce que disent les joueurs, en bulle de BD à côté de leur médaillon ; les siennes sont jaunes, à droite. Le commentateur du combat parle aussi en bulle, à côté du micro.
+- **Rubans** : bandeau penché (`skewX`) avec ombre dure, pour les annonces de scène (« COUP CHARGÉ ! », « FIN DU ROUND »).
+- **Barres de vie** : biseautées, un cran tous les 25 PV, en miroir de chaque côté du médaillon « ROUND » ; la partie perdue ce soir reste rouge, et la barre vire à la braise sous 25 PV.
 - **Éclats** : étoile jaune à 12 branches, texte magenta contouré, pour chaque coup du replay.
 - **Jauge de super** : 7 crans biseautés qui s'allument en bleu néon.
+- **Barre du bas** : Battles, Profil, et au centre le gant de la **Pesée**, qui dépasse. Il est jaune avec une pastille tant que la pesée du jour n'est pas faite.
+
+**Provenance des dessins** (`public/bd/v2/`) : décors et vignettes générés le 27 décembre 2026 avec Higgsfield, à partir de descriptions en anglais et du ring peint d'origine comme référence de style, puis découpés et allégés. Un fichier publié n'est jamais réécrit.
 
 ## 5. Le combattant
 
@@ -69,11 +82,12 @@ La façon dont le jeu montre le combattant par défaut (le tracé du générateu
 - **Une couleur par joueur**, pour le masque, la tenue et les gants ensemble : la palette du jeu, moins la couleur du liseré du combattant (sept teintes). Elle s'applique par un calque CSS : le gris du dessin (plis et ombres) multiplié par la teinte, limité à sa zone par un masque. Aucune image n'est recalculée.
 - **Neuf poses** par combattant : garde, jab, élan, uppercut, coup encaissé, vol plané, K.O., victoire, endormi.
 - **Sept gros plans d'expression** par combattant : défi, rage, panique, coup reçu, sonné, moqueur, blasé. Grotesques et drôles, jamais moqueurs du corps.
-- **Récompenses** : la ceinture de champion dore la bande de taille ; les gants dorés sont une médaille portée derrière le combattant.
+- **Récompenses** : la ceinture de champion dore la bande de taille ; les gants dorés pendent à la taille du combattant, par leurs lacets.
 - **Corpulence** : le dessin ne change pas avec le poids. La « Transformation ! » est montrée par deux silhouettes unies (avant → après), tracées par le générateur à partir du poids réel.
-- **Repli** : les silhouettes « fantôme » et tout combattant sans dessin gardent le tracé du générateur.
+- **Adversaire mystère** : tant qu'une place est libre, une silhouette sombre à liseré jaune et un point d'interrogation, tirés du dessin d'un combattant.
+- **Repli** : tout combattant sans dessin garde le tracé du générateur.
 
-**Le combat animé.** Avec ce look, le replay du soir devient un petit dessin animé, sur un décor peint (les toits au coucher du soleil). C'est de l'**animation limitée** : les poses dessinées s'échangent d'un coup, avec élans, arrêts sur image, traits de vitesse et poussière ; aux moments forts, le visage passe en **gros plan dans une case de BD** (rage de celui qui frappe, panique puis tête déformée de celui qui encaisse, rire du vainqueur).
+**Le combat animé.** Avec ce look, le replay du soir devient un petit dessin animé, sur un décor peint (les toits au coucher du soleil), celui que la flamme du ring avait gagné ce soir-là. C'est de l'**animation limitée** : les poses dessinées s'échangent d'un coup, avec élans, arrêts sur image, traits de vitesse et poussière ; aux moments forts, le visage passe en **gros plan dans une case de BD** (rage de celui qui frappe, panique puis tête déformée de celui qui encaisse, rire du vainqueur).
 
 | Ce soir-là | Séquence |
 |---|---|
@@ -96,7 +110,7 @@ Les images sont dans `public/bd/v1/`, leurs repères (taille, appui au sol, têt
 
 ## 6. Mouvement et son
 
-- **Animations** courtes : `pop` (apparition avec rebond), `shake` (tremblement d'écran sur les gros coups), `floatup` (dégâts qui s'envolent), `flicker` (braseros qui dansent), `twinkle` (feu d'artifice qui scintille). Les deux dernières s'arrêtent si le joueur a demandé moins de mouvement.
+- **Animations** courtes : `pop` (apparition avec rebond), `shake` (tremblement d'écran sur les gros coups), `floatup` (dégâts qui s'envolent), `rise` (carte ou feuille qui monte), `lueur` (halo des braseros). Les combattants respirent. Ces trois mouvements s'arrêtent si le joueur a demandé moins de mouvement.
 - **Combat animé du look « BD »** (§5.1) : il n'est joué que si le joueur n'a pas demandé moins de mouvement. Sinon, le replay sobre (étapes fixes, sans déplacement) le remplace.
 - **Bruitages** : la plupart sont synthétisés en direct (Web Audio, sans fichier) : pesée, coup chargé, coup bloqué, super, ouverture du combat, coup de coude ; et pour le combat animé : sifflement d'un coup, rebond, éclairs du face-à-face, ralenti, annonce du super, gonflement du Bide, « pschitt », ronflement, vent. Le jab, le crochet, le coup du K.O., la chute au tapis et la cloche sont de vrais sons (voir plus bas), avec leur version synthétisée en repli. Tous sont désactivables dans le profil.
 - **Fabrication des autres bruitages** ([`src/lib/sound.ts`](../src/lib/sound.ts)) : chaque bruitage fabriqué superpose plusieurs couches. Un coup, c'est la claque du gant (bruit bref et aigu), la chair (bruit plus sourd), un « toc » médium et un grave qui plonge ; le crochet, le super et le K.O. y ajoutent de la saturation et une queue plus longue. La cloche du ring est faite de partiels inharmoniques, comme un métal frappé. Tous les sons passent par un limiteur et envoient une part dans une courte réverbération de salle, fabriquée sur place.

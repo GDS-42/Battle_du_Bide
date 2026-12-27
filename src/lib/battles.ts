@@ -99,14 +99,12 @@ export async function loadBundle(battleId: string): Promise<Bundle | null> {
   const members = rows.map((r) => ({ userId: r.u.id, team: r.m.team, joinedAt: r.m.joinedAt, user: r.u }));
   const battle = await settleStart(row, members);
   const ids = members.map((m) => m.userId);
-  const wi = ids.length
-    ? await db.select().from(weighIns).where(and(inArray(weighIns.userId, ids), gte(weighIns.date, addDays(battle.startDate, -21)))).orderBy(asc(weighIns.date))
-    : [];
-  const sp = await db.select().from(supers).where(eq(supers.battleId, battleId));
-  // Une séance déclarée la veille au soir, après la cloche, compte au premier combat : d'où le jour de marge.
-  const st = ids.length
-    ? await db.select().from(sports).where(and(inArray(sports.userId, ids), gte(sports.date, addDays(battle.startDate, -1))))
-    : [];
+  const [wi, sp, st] = await Promise.all([
+    ids.length ? db.select().from(weighIns).where(and(inArray(weighIns.userId, ids), gte(weighIns.date, addDays(battle.startDate, -21)))).orderBy(asc(weighIns.date)) : [],
+    db.select().from(supers).where(eq(supers.battleId, battleId)),
+    // Une séance déclarée la veille au soir, après la cloche, compte au premier combat : d'où le jour de marge.
+    ids.length ? db.select().from(sports).where(and(inArray(sports.userId, ids), gte(sports.date, addDays(battle.startDate, -1)))) : []
+  ]);
   return { battle, members, weighIns: wi, supers: sp, sports: st };
 }
 

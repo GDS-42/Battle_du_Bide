@@ -168,5 +168,5 @@ export function resultLabel(r: Pick<RoundRecap, 'result' | 'ko'>): { text: strin
   if (r.result === 'pending') return { text: 'EN COURS', color: '#CDB8F0' };
   if (r.result === 'draw') return { text: 'ÉGALITÉ', color: '#FFF4E3' };
   if (r.result === 'win') return { text: r.ko ? 'VICTOIRE PAR K.O. !' : 'VICTOIRE !', color: '#FFD23D' };
-  return { text: r.ko ? 'K.O.…' : 'DÉFAITE', color: '#FF8FA3' };
+  return { text: r.ko ? 'MIS K.O.' : 'DÉFAITE', color: '#FF8FA3' };
 }

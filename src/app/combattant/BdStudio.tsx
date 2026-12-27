@@ -1,12 +1,13 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { BdFace, BdFighter } from '@/components/BdFighter';
-import { RingScene, Ribbon } from '@/components/ui';
+import { Icon, Ribbon, RingScene, SectionTitle, Sticker } from '@/components/ui';
 import { saveFighter } from '@/app/actions/fighter';
 import { bmi, stageLabel } from '@/lib/engine/silhouette';
 import { BD_CAST, BD_KEYS, paletteFor } from '@/lib/fighter/bd';
 import type { BdKey, SpriteLook } from '@/lib/fighter/types';
 import type { StudioInitial } from './FighterStudio';
+import { Field, StudioFooter, StudioHeader } from './parts';
 
 /**
  * Studio des combattants dessinés : on choisit son combattant masqué et sa couleur (masque, tenue et gants),
@@ -35,6 +36,8 @@ export function BdStudio({ initial, look, next }: { initial: StudioInitial; look
   const same = (x: string, y: string) => x.toLowerCase() === y.toLowerCase();
   const shown: SpriteLook = { who: bd, color: same(color, info.color) ? null : color };
 
+  // Chaque étape se lit depuis le haut : sans ça, la seconde s'ouvrirait au milieu de la page.
+  const go = (n: 1 | 2) => { setStep(n); window.scrollTo(0, 0); };
   const choose = (key: BdKey) => {
     // Le coup spécial proposé suit le combattant, tant que le joueur n'a pas écrit le sien.
     if (!initial.superMove && superMove === BD_CAST[bd].move) setSuperMove(BD_CAST[key].move);
@@ -56,88 +59,104 @@ export function BdStudio({ initial, look, next }: { initial: StudioInitial; look
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[520px] flex-col">
-      <header className="flex items-center gap-3 bg-encre px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
-        <div className="min-w-0 flex-1">
-          <div className="label">Étape {step} sur 2</div>
-          <h1 className="font-display text-[22px] leading-tight">{step === 1 ? 'Choisis ton combattant' : 'Ta fiche de combat'}</h1>
-        </div>
-        {step > 1 ? <button className="pill" onClick={() => setStep(1)}>Retour</button> : null}
-      </header>
-
-      <RingScene height={step === 1 ? 300 : 270} ropes={false} className="border-b-4 border-encre">
-        <div className="absolute inset-x-0 bottom-[16px] flex justify-center"><BdFighter look={shown} pose="garde" w={200} title={`Aperçu : ${info.name}`} /></div>
-        <div className="absolute left-3 top-3 rounded-xl bg-encre px-3 py-2">
-          <div className="font-display text-[20px] leading-none text-soleil">{step === 1 ? info.name : nickname || info.name}</div>
-          <div className="mt-1 text-xs">{b ? `IMC ${String(b).replace('.', ',')} · ${stageLabel(b)}` : info.tag}</div>
-        </div>
-        <div className="absolute right-3 top-3 overflow-hidden rounded-xl border-[3px] border-encre bg-violet-2">
-          <BdFace look={shown} expr="defi" size={84} flip />
-        </div>
-      </RingScene>
+      <StudioHeader step={step} steps={2} title={step === 1 ? 'Choisis ton combattant' : 'Ta fiche de combat'} exit={initial.firstTime ? null : next} onBack={() => go(1)} />
 
       {step === 1 ? (
-        <section className="flex flex-col gap-4 p-3">
-          <div className="grid grid-cols-3 gap-2">
-            {BD_KEYS.map((key) => (
-              <button key={key} onClick={() => choose(key)} aria-pressed={key === bd}
-                className={`flex flex-col overflow-hidden rounded-2xl border-[3px] text-left ${key === bd ? 'border-soleil bg-soleil text-encre' : 'border-encre bg-violet'}`}>
-                <div className="sunset relative h-[104px] overflow-hidden">
-                  <div className="absolute left-1/2 top-[6px] -ml-[52px]"><BdFighter look={{ who: key, color: null }} pose="garde" w={104} /></div>
-                </div>
-                <span className="px-2 pt-1.5 font-display text-[14px] leading-tight">{BD_CAST[key].name}</span>
-                <span className={`px-2 pb-1.5 text-[11px] leading-tight ${key === bd ? 'text-encre' : 'text-lilas'}`}>{BD_CAST[key].tag}</span>
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-col gap-2 px-1">
-            <span className="label">Sa couleur : masque, tenue et gants</span>
-            <div className="flex flex-wrap gap-2.5">
-              {palette.map(([c, l]) => (
-                <button key={c} title={l} aria-label={l} aria-pressed={same(color, c)} onClick={() => setColor(c)}
-                  className="size-11 rounded-full border-[3px] border-encre" style={{ background: c, boxShadow: same(color, c) ? '0 0 0 3px #FFD23D' : '0 0 0 1px rgba(205,184,240,.45)' }} />
+        <>
+          <RingScene height={368} place="vestiaire" voile className="border-b-[5px] border-encre">
+            <div className="absolute inset-x-0 bottom-1 flex justify-center">
+              <div key={bd} className="animate-rise"><div className="bdx-idle" style={{ transformOrigin: '50% 94%' }}><BdFighter look={shown} pose="garde" w={236} title={`Aperçu : ${info.name}`} /></div></div>
+            </div>
+            <div className="stroke-text absolute left-4 top-3 font-display leading-none" aria-live="polite">
+              <div className="text-[34px] text-soleil">{info.name}</div>
+              <div className="mt-1 text-[17px]">{info.tag}</div>
+            </div>
+            {/* Son gros plan, dans une case de BD. */}
+            <div className="absolute right-3 top-[66px] origin-top-right rotate-3 overflow-hidden rounded-lg border-[4px] border-encre bg-[linear-gradient(180deg,#E8287C,#F7893B_60%,#FFD23D)] shadow-[4px_4px_0_rgba(20,10,34,.6)] max-[359px]:scale-[.72]">
+              <BdFace look={shown} expr="defi" size={92} flip />
+            </div>
+          </RingScene>
+
+          <section className="flex flex-col gap-6 px-4 pb-6 pt-5">
+            <div className="grid grid-cols-3 gap-2">
+              {BD_KEYS.map((key) => (
+                <button key={key} type="button" onClick={() => choose(key)} aria-pressed={key === bd}
+                  className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border-[3px] border-encre text-center ${key === bd ? 'bg-soleil text-encre shadow-[0_0_0_3px_#FFD23D,0_8px_0_#140A22]' : 'bg-violet-2 shadow-[0_5px_0_#140A22]'}`}>
+                  <span className="relative block h-[92px] w-full overflow-hidden border-b-[3px] border-encre bg-[linear-gradient(180deg,#E8287C,#F7893B_60%,#FFD23D)]">
+                    <span className="absolute left-1/2 top-[3px] -ml-[72px]"><BdFighter look={key === bd ? shown : { who: key, color: null }} pose="garde" w={144} /></span>
+                  </span>
+                  <span className="px-1 pt-1.5 font-display text-[16px] leading-tight max-[359px]:text-[14px]">{BD_CAST[key].name}</span>
+                  <span className={`px-1 pb-2 text-[12px] leading-tight ${key === bd ? '' : 'text-lilas'}`}>{BD_CAST[key].tag}</span>
+                </button>
               ))}
             </div>
-          </div>
-          <p className="px-1 text-sm text-lilas">Tous les combattants sont masqués : on se reconnaît à son masque et à sa couleur. Ta silhouette réelle, elle, se suit sur ta courbe et à chaque « Transformation ! ».</p>
-        </section>
-      ) : null}
+            <div className="flex flex-col gap-3">
+              <SectionTitle right={palette.find(([c]) => same(c, color))?.[1]}>Ta couleur</SectionTitle>
+              <div className="grid grid-cols-7 justify-items-center gap-y-2.5 max-[359px]:grid-cols-4" role="group" aria-label="Couleur du masque, de la tenue et des gants">
+                {palette.map(([c, l]) => {
+                  const on = same(color, c);
+                  return (
+                    <button key={c} type="button" title={l} aria-label={l} aria-pressed={on} onClick={() => setColor(c)}
+                      className="grid size-11 place-items-center rounded-full border-[3px] border-encre text-creme" style={{ background: c, boxShadow: on ? '0 0 0 3px #FFD23D' : '0 0 0 2px rgba(205,184,240,.4)' }}>
+                      {on ? <Icon name="check" className="drop-shadow-[0_1px_0_#140A22] [&>path]:[stroke-width:4]" /> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="text-[14px] leading-snug text-lilas">Tous les combattants sont masqués : on se reconnaît à son masque et à sa couleur. Ta silhouette réelle, elle, se suit sur ta courbe et à chaque « Transformation ! ».</p>
+          </section>
+        </>
+      ) : (
+        <>
+          {/* La fiche prend vie : le nom de scène, le coup spécial et la phrase d'entrée se lisent sur la scène. */}
+          <RingScene height={276} place="vestiaire" voile className="border-b-[5px] border-encre">
+            <div className="absolute bottom-1 left-[max(-18px,50%-206px)]"><div className="bdx-idle" style={{ transformOrigin: '50% 94%' }}><BdFighter look={shown} pose="garde" w={184} title={`Aperçu : ${info.name}`} /></div></div>
+            <div className="absolute bottom-0 left-[max(150px,50%-38px)] right-3 top-3 flex flex-col items-start justify-between pb-4">
+              <div className="stroke-text max-w-full font-display leading-[1.05]">
+                <div className="truncate text-[20px]">{name || 'Toi'}</div>
+                <div className="line-clamp-2 break-words text-[27px] text-soleil">{nickname || info.name}</div>
+              </div>
+              <p className="bulle max-w-full text-[14px]! font-bold leading-tight!"><span className="line-clamp-4 break-words">{entrance || 'Que le meilleur perde\u00a0!'}</span></p>
+              <Ribbon color="#E8287C" className="ml-1 [&>span]:align-top"><span className="block max-w-[min(100vw-196px,230px)] truncate">{superMove || info.move}</span></Ribbon>
+            </div>
+          </RingScene>
 
-      {step === 2 ? (
-        <section className="flex flex-col gap-4 p-4">
-          <Field label="Ton prénom" value={name} onChange={setName} placeholder="Marc" autoComplete="given-name" />
-          <Field label="Surnom de combat" value={nickname} onChange={setNickname} placeholder={info.name} />
-          <Field label="Nom de ton coup spécial" value={superMove} onChange={setSuperMove} placeholder={info.move} />
-          <Field label="Phrase d'entrée sur le ring (facultatif)" value={entrance} onChange={setEntrance} placeholder="Ce soir, je mange léger… et toi aussi !" />
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Taille (cm)" value={height} onChange={setHeight} inputMode="numeric" placeholder="175" />
-            <Field label="Heure de pesée" value={weighTime} onChange={setWeighTime} type="time" />
-          </div>
-          {initial.firstTime ? (
-            <Field label="Ton poids ce matin (kg) : ta première pesée" value={weight} onChange={setWeight} inputMode="decimal" placeholder="82,4" />
-          ) : null}
-          <p className="text-[13px] text-lilas">Taille et poids ne sont jamais montrés aux autres en mode pudique : ils voient des %, des PV et ta silhouette.</p>
-          {error ? <p role="alert" className="text-sm text-[#FF8FA3]">{error}</p> : null}
-        </section>
-      ) : null}
+          <section className="flex flex-col gap-8 px-4 pb-6 pt-5">
+            <div className="flex flex-col gap-4">
+              <SectionTitle>Ton nom de scène</SectionTitle>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Ton prénom" value={name} onChange={setName} placeholder="Marc" autoComplete="given-name" maxLength={30} />
+                <Field label="Surnom" value={nickname} onChange={setNickname} placeholder={info.name} maxLength={30} />
+              </div>
+              <Field label="Nom de ton coup spécial" value={superMove} onChange={setSuperMove} placeholder={info.move} maxLength={40} />
+              <Field label="Phrase d'entrée, sur tes invitations (facultatif)" value={entrance} onChange={setEntrance} placeholder="Ce soir, je mange léger… et toi aussi !" maxLength={80} />
+            </div>
+            <div className="flex flex-col gap-4">
+              <SectionTitle>Ta pesée</SectionTitle>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Taille (cm)" value={height} onChange={setHeight} inputMode="numeric" placeholder="175" />
+                <Field label="Ton heure" value={weighTime} onChange={setWeighTime} type="time" />
+              </div>
+              {initial.firstTime ? (
+                <Field label="Ton poids ce matin (kg) : ta première pesée" value={weight} onChange={setWeight} inputMode="decimal" placeholder="82,4" />
+              ) : null}
+              <p className="flex items-start gap-3 text-[13px] leading-snug text-lilas">
+                <Sticker name="cadenas" size={40} />
+                <span>{b ? <>Ton IMC : <b className="text-creme">{String(b).replace('.', ',')}</b> ({stageLabel(b)}). Toi seul le vois. </> : null}En mode pudique, taille et poids ne sont jamais montrés aux autres : ils voient des %, des PV et ton combattant masqué.</span>
+              </p>
+            </div>
+          </section>
+        </>
+      )}
 
-      <div className="sticky bottom-0 mt-auto border-t-2 border-violet bg-nuit px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
+      <StudioFooter error={error}>
         {step === 1 ? (
-          <button className="btn btn-soleil w-full text-[22px]" onClick={() => setStep(2)}>C’EST MOI !</button>
+          <button type="button" className="btn btn-soleil w-full text-[24px]" onClick={() => go(2)}>C’EST MOI !</button>
         ) : (
-          <button className="btn btn-soleil w-full text-[22px]" disabled={pending || !name || !height} onClick={submit}>{pending ? 'Enregistrement…' : 'MONTER SUR LE RING'}</button>
+          <button type="button" className="btn btn-soleil w-full text-[24px]" disabled={pending || !name || !height} onClick={submit}>{pending ? 'Enregistrement…' : 'MONTER SUR LE RING'}</button>
         )}
-        {step === 1 ? <div className="mt-2 text-center"><Ribbon>3 COMBATTANTS MASQUÉS · 7 COULEURS</Ribbon></div> : null}
-      </div>
+      </StudioFooter>
     </div>
-  );
-}
-
-function Field(props: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string; inputMode?: 'numeric' | 'decimal'; autoComplete?: string }) {
-  return (
-    <label className="flex flex-col gap-2">
-      <span className="label">{props.label}</span>
-      <input className="field" value={props.value} onChange={(e) => props.onChange(e.target.value)} placeholder={props.placeholder}
-        type={props.type ?? 'text'} inputMode={props.inputMode} autoComplete={props.autoComplete} />
-    </label>
   );
 }

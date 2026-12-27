@@ -11,15 +11,12 @@ import { addDays, dayDiff, localDate } from './time';
 
 /** Palmarès et badges d'un joueur, toutes battles confondues. */
 export async function careerFor(user: Pick<User, 'id' | 'timezone' | 'heightCm'>, at: Date): Promise<{ career: Career; badges: BadgeState[]; personal: PersonalSeries }> {
-  const personal = await personalSeries(user.id, localDate(at, user.timezone));
-  const list = await userBattles(user.id);
-  const states = [];
-  for (const b of list) {
-    const bundle = await loadBundle(b.id);
-    if (!bundle) continue;
-    states.push({ state: computeState(bundle, at).state, finished: battleStatus(bundle.battle, at) === 'finished' });
-  }
-  const sessions = await db.$count(sports, eq(sports.userId, user.id));
+  const [personal, bundles, sessions] = await Promise.all([
+    personalSeries(user.id, localDate(at, user.timezone)),
+    userBattles(user.id).then((list) => Promise.all(list.map((b) => loadBundle(b.id)))),
+    db.$count(sports, eq(sports.userId, user.id))
+  ]);
+  const states = bundles.flatMap((x) => (x ? [{ state: computeState(x, at).state, finished: battleStatus(x.battle, at) === 'finished' }] : []));
   const c = career({ days: personal.days, battles: states, heightCm: user.heightCm, sports: sessions }, user.id);
   return { career: c, badges: badgeStates(c), personal };
 }

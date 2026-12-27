@@ -24,8 +24,7 @@
   --animate-pop: pop 0.45s cubic-bezier(.2, 1.6, .4, 1);
   --animate-floatup: floatup 1.1s ease-out forwards;
   --animate-blink: blink 1.2s steps(2, start) infinite;
-  --animate-flicker: flicker 0.9s ease-in-out infinite;
-  --animate-twinkle: twinkle 2.6s ease-in-out infinite;
+  --animate-rise: rise .5s cubic-bezier(.2, .9, .3, 1.15) backwards;
 }
 
 @keyframes shake {
@@ -44,73 +43,120 @@
   100% { transform: translateY(-42px); opacity: 0; }
 }
 @keyframes blink { to { visibility: hidden; } }
-/* Flamme du ring : braseros qui dansent, feu d'artifice qui scintille. */
-@keyframes flicker {
-  0%, 100% { transform: scale(1, 1) skewX(0deg); }
-  25% { transform: scale(0.93, 1.09) skewX(-4deg); }
-  50% { transform: scale(1.05, 0.94) skewX(0deg); }
-  75% { transform: scale(0.96, 1.07) skewX(4deg); }
-}
-@keyframes twinkle {
-  0%, 100% { transform: scale(0.82); opacity: 0.6; }
-  50% { transform: scale(1); opacity: 1; }
-}
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
+/* Lueur des braseros sur le décor peint (flamme du ring). */
+@keyframes lueur { 0%, 100% { opacity: .55; } 30% { opacity: .95; } 55% { opacity: .65; } 80% { opacity: 1; } }
 
-html, body { background: var(--color-nuit); color: var(--color-creme); }
-body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+html { background: var(--color-nuit); color: var(--color-creme); }
+body { position: relative; font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+/* Fond de l'app : la nuit, une lueur de fin de journée en haut et la trame de points d'une page de BD. */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(rgba(20, 10, 34, .55) 1.3px, transparent 1.7px) 0 0 / 9px 9px,
+    radial-gradient(120% 60% at 50% -10%, #6B1E6E 0, rgba(107, 30, 110, 0) 70%),
+    radial-gradient(90% 50% at 100% 100%, #3A1F5E 0, rgba(58, 31, 94, 0) 75%),
+    var(--color-nuit);
+}
 :focus-visible { outline: 3px solid var(--color-soleil); outline-offset: 2px; }
 
 @layer components {
-  .sunset {
-    background: linear-gradient(180deg, #3A1A5E 0 14%, #6B1E6E 14% 28%, #B3206F 28% 42%, #E8287C 42% 56%, #F25C4A 56% 68%, #F7893B 68% 80%, #FFB23D 80% 100%);
-  }
-  .halftone {
-    background-image: radial-gradient(#140A22 1.2px, transparent 1.5px);
-    background-size: 9px 9px;
-    opacity: 0.13;
-  }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    min-height: 52px; padding: 0 1.25rem; border: 3px solid var(--color-encre); border-radius: 16px;
+    min-height: 52px; padding: 0 1.25rem 3px; border: 3px solid var(--color-encre); border-radius: 16px;
     font-family: var(--font-display); font-size: 1.25rem; letter-spacing: .01em; text-decoration: none;
-    box-shadow: 0 6px 0 var(--color-encre); transition: transform .08s, box-shadow .08s; cursor: pointer;
+    /* Reflet franc en haut, ombre franche en bas : un bouton de borne d'arcade, pas un dégradé. */
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -5px 0 rgba(20, 10, 34, .2), 0 6px 0 var(--color-encre);
+    transition: transform .08s, box-shadow .08s; cursor: pointer;
   }
-  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--color-encre); }
+  .btn:active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(20, 10, 34, .2), 0 2px 0 var(--color-encre); }
   .btn:disabled { opacity: .55; cursor: not-allowed; }
   .btn-soleil { background: var(--color-soleil); color: var(--color-encre); }
   .btn-magenta { background: var(--color-magenta); color: #fff; }
-  .btn-violet { background: var(--color-violet); color: var(--color-creme); }
+  .btn-violet { background: #4A2A78; color: var(--color-creme); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .16), inset 0 -5px 0 rgba(20, 10, 34, .28), 0 6px 0 var(--color-encre); }
   .btn-cyan { background: var(--color-cyan); color: var(--color-encre); }
-  .btn-ghost { background: transparent; color: var(--color-soleil); border-color: var(--color-soleil); box-shadow: none; }
-  .card { background: var(--color-violet); border: 3px solid var(--color-encre); border-radius: 18px; box-shadow: 0 6px 0 var(--color-encre); }
-  .card-line { border: 2px solid var(--color-prune); border-radius: 16px; }
+  .btn-ghost, .btn-ghost:active { background: rgba(20, 10, 34, .35); color: var(--color-soleil); border-color: var(--color-soleil); box-shadow: none; padding-bottom: 0; }
+
+  /* Trois surfaces, de la plus forte à la plus discrète : l'affiche (papier crème), la carte (en relief), le cadre. */
+  .affiche {
+    position: relative; border: 3px solid var(--color-encre); border-radius: 18px; color: var(--color-encre); box-shadow: 0 6px 0 var(--color-encre);
+    background: radial-gradient(rgba(247, 137, 59, .34) 1.5px, transparent 1.9px) 0 0 / 9px 9px, linear-gradient(200deg, #FFE3B0, var(--color-creme) 55%);
+  }
+  .card {
+    background: linear-gradient(180deg, #41246B, var(--color-violet) 130px); border: 3px solid var(--color-encre); border-radius: 18px;
+    box-shadow: inset 0 2px 0 rgba(255, 244, 227, .13), 0 6px 0 var(--color-encre);
+  }
+  .card-line { background: rgba(42, 21, 72, .72); border: 2px solid var(--color-prune); border-radius: 16px; }
+  /* Titre de section : un éclat jaune penché, puis le titre. */
+  .titre { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 21px; line-height: 1.15; }
+  .titre::before { content: ''; flex: none; width: 9px; height: 20px; background: var(--color-soleil); border: 2px solid var(--color-encre); transform: skewX(-14deg); }
+
   .ribbon {
     display: inline-block; transform: skewX(-12deg); background: var(--color-rouge); border: 3px solid var(--color-encre);
-    box-shadow: 4px 4px 0 var(--color-encre); padding: 2px 12px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), 4px 4px 0 var(--color-encre); padding: 2px 12px;
   }
   .ribbon > * { display: inline-block; transform: skewX(12deg); font-family: var(--font-display); color: var(--color-creme); letter-spacing: .04em; }
-  .label { font-size: 12px; font-weight: 700; letter-spacing: .14em; color: var(--color-lilas); text-transform: uppercase; }
+  .label { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--color-lilas); text-transform: uppercase; }
   .field {
     width: 100%; min-height: 48px; background: var(--color-encre); color: var(--color-creme); border: 2px solid var(--color-prune);
-    border-radius: 12px; padding: 0 14px; font-size: 16px;
+    border-radius: 12px; padding: 0 14px; font-size: 16px; color-scheme: dark; /* icônes de date et d'heure en clair */
   }
   .field:focus { border-color: var(--color-soleil); outline: none; }
   .pill {
     min-height: 40px; padding: 0 14px; border: 2px solid var(--color-encre); border-radius: 999px;
-    background: var(--color-violet); color: var(--color-creme); font-weight: 700; font-size: 14px; cursor: pointer;
+    background: #4A2A78; color: var(--color-creme); font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .14);
   }
   .pill[aria-pressed='true'], .pill[aria-current='true'] { background: var(--color-soleil); color: var(--color-encre); box-shadow: 0 3px 0 var(--color-encre); }
+
+  /* Décor peint d'une scène. Le voile du haut garde les titres lisibles sur le ciel. */
+  .decor { position: relative; overflow: hidden; isolation: isolate; background: var(--color-violet) 50% 100% / cover no-repeat; }
+  .decor-voile::before { content: ''; position: absolute; inset: 0 0 45% 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 10, 34, .72), rgba(20, 10, 34, 0)); }
+  .decor-lueur { position: absolute; inset: 0; z-index: -1; pointer-events: none; animation: lueur 2.4s ease-in-out infinite;
+    background: radial-gradient(130px 130px at 9% 34%, rgba(255, 160, 50, .42), transparent), radial-gradient(130px 130px at 91% 34%, rgba(255, 160, 50, .42), transparent); }
+  .sticker { display: block; flex: none; max-width: none; filter: drop-shadow(0 3px 0 rgba(20, 10, 34, .55)); user-select: none; }
+  .sticker-off { filter: grayscale(1) brightness(.62) contrast(.9); opacity: .8; }
+
+  /* Tuiles de l'action du soir : à faire (sombre), faite (pleine couleur). */
+  .tuile {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0; width: 100%; min-height: 128px; padding: 10px 6px 9px;
+    border: 3px solid var(--color-encre); border-radius: 16px; background: var(--color-encre); color: var(--color-creme); text-align: center; text-decoration: none; cursor: pointer;
+    box-shadow: inset 0 0 0 2px var(--color-prune); transition: transform .08s;
+  }
+  .tuile:active { transform: translateY(2px); }
+  .tuile[data-ton] { color: var(--color-encre); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -5px 0 rgba(20, 10, 34, .16); }
+  .tuile[data-ton='soleil'] { background: var(--color-soleil); }
+  .tuile[data-ton='cyan'] { background: var(--color-cyan); }
+  .tuile[data-ton='magenta'] { background: var(--color-magenta); color: #fff; }
+  .tuile > strong { font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.1; }
+  .tuile > small { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+
+  /* Curseur de la pesée : le gant glisse sur une barre crantée, comme une barre de vie. */
+  .gant { appearance: none; -webkit-appearance: none; width: 100%; height: 48px; margin: 0; background: transparent; cursor: grab; touch-action: pan-y; }
+  .gant::-webkit-slider-runnable-track { height: 18px; border: 3px solid var(--color-encre); border-radius: 6px; background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 2px), rgba(20, 10, 34, .55) 0 12.5%), linear-gradient(180deg, #FFF0A8 0 34%, #FFD23D 34% 78%, #F0B020 78%); box-shadow: 0 0 0 2px var(--color-creme); }
+  .gant::-moz-range-track { height: 12px; border: 3px solid var(--color-encre); border-radius: 6px; background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 2px), rgba(20, 10, 34, .55) 0 12.5%), linear-gradient(180deg, #FFF0A8 0 34%, #FFD23D 34% 78%, #F0B020 78%); box-shadow: 0 0 0 2px var(--color-creme); }
+  .gant::-webkit-slider-thumb { -webkit-appearance: none; width: 52px; height: 52px; margin-top: -20px; border: 0; background: url(/bd/v2/crochet.webp) center / contain no-repeat; filter: drop-shadow(0 3px 0 rgba(20, 10, 34, .55)); }
+  .gant::-moz-range-thumb { width: 52px; height: 52px; border: 0; border-radius: 0; background: url(/bd/v2/crochet.webp) center / contain no-repeat; }
+
+  /* Bulle de BD : ce que disent les joueurs dans le fil du ring. */
+  .bulle { position: relative; border: 3px solid var(--color-encre); border-radius: 16px; padding: 7px 12px 8px; background: var(--color-creme); color: var(--color-encre); font-size: 15px; line-height: 1.3; box-shadow: 0 3px 0 var(--color-encre); }
+  .bulle::before { content: ''; position: absolute; left: -11px; bottom: 9px; border: solid transparent; border-width: 7px 11px 7px 0; border-right-color: var(--color-encre); }
+  .bulle::after { content: ''; position: absolute; left: -5px; bottom: 11px; border: solid transparent; border-width: 5px 8px 5px 0; border-right-color: var(--color-creme); }
+  .bulle-moi { background: var(--color-soleil); }
+  .bulle-moi::before { left: auto; right: -11px; border-width: 7px 0 7px 11px; border-left-color: var(--color-encre); }
+  .bulle-moi::after { left: auto; right: -5px; border-width: 5px 0 5px 8px; border-left-color: var(--color-soleil); }
+
   .extrude {
     font-family: var(--font-sans); font-weight: 900; line-height: .95;
     color: var(--color-soleil); -webkit-text-stroke: 3px var(--color-encre); paint-order: stroke fill;
     text-shadow: 2px 2px 0 #2A1548, 4px 4px 0 #2A1548, 6px 6px 0 #2A1548, 8px 8px 0 #140A22;
   }
-  /* Sport du jour : la carte de l'uppercut, et ses huit activités. */
-  .sport { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 3px solid var(--color-encre); border-radius: 18px; background: linear-gradient(160deg, #1E3A6B, #2A1548 70%); box-shadow: 0 6px 0 var(--color-encre); }
+  /* Sport du jour : la carte de l'uppercut, et la feuille des huit activités qui monte du bas de l'écran. */
+  .sport { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 3px solid var(--color-encre); border-radius: 18px; background: linear-gradient(160deg, #1F4C86, #2A1548 75%); color: var(--color-creme); text-align: left; cursor: pointer; box-shadow: inset 0 2px 0 rgba(255, 244, 227, .16), 0 6px 0 var(--color-encre); }
   .sport-done { background: var(--color-cyan); color: var(--color-encre); }
-  .sport-disc { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border: 3px solid var(--color-encre); border-radius: 999px; background: var(--color-cyan); color: var(--color-encre); }
-  .sport-done .sport-disc { background: var(--color-creme); }
-  .sport-kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 68px; border: 2px solid var(--color-prune); border-radius: 14px; background: var(--color-encre); color: var(--color-creme); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .feuille { width: min(520px, 100%); max-width: none; margin: auto auto 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); border: 3px solid var(--color-encre); border-bottom: 0; border-radius: 24px 24px 0 0; background: linear-gradient(180deg, #41246B, var(--color-violet) 160px); color: var(--color-creme); }
+  .feuille::backdrop { background: rgba(20, 10, 34, .72); }
+  .feuille[open] { animation: rise .28s cubic-bezier(.2, .9, .3, 1.1); }
+  .sport-kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 6px 2px; border: 3px solid var(--color-encre); border-radius: 16px; background: #1F1038; color: var(--color-creme); font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 2px var(--color-prune); }
   .sport-kind.is-picked { background: var(--color-cyan); color: var(--color-encre); }
   .stroke-text { -webkit-text-stroke: 2px var(--color-encre); paint-order: stroke fill; }
 }
@@ -120,4 +166,8 @@ body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; 
 .bd-tint { display: none; }
 @supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
   .bd-tint { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decor-lueur, .feuille[open], .animate-rise { animation: none; }
 }

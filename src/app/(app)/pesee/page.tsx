@@ -4,13 +4,16 @@ import { and, desc, eq, lt } from 'drizzle-orm';
 import { requireFighter } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { weighIns } from '@/lib/db/schema';
-import { displayName, endDateOf, fightPending, loadBundle, roundOf, wordOfDay } from '@/lib/battles';
+import { displayName, endDateOf, fighterFor, fightPending, loadBundle, roundOf, wordOfDay } from '@/lib/battles';
+import { rewardsFor } from '@/lib/career';
+import { fighterStyle } from '@/lib/look';
 import { liveBattles } from '@/lib/weighin';
 import { dayName, localDate, now, zonedInstant } from '@/lib/time';
-import { Icon, TopBar } from '@/components/ui';
+import { Icon, RingScene, TopBar } from '@/components/ui';
 import { RULES } from '@/lib/engine/rules';
 import { sportToday } from '@/lib/sport-log';
 import { Countdown } from '@/components/Countdown';
+import { Fighter } from '@/components/Fighter';
 import { SportBox } from '@/components/SportBox';
 import { WeighForm } from './WeighForm';
 
@@ -47,17 +50,27 @@ export default async function PeseePage() {
   const editable = existing ? at < existing.editableUntil : true;
   const kicker = `${dayName(today).toUpperCase()}${ctx ? ` · ROUND ${ctx.round} · JOUR ${ctx.day}` : live.length ? ' · ÉCHAUFFEMENT' : ''}`;
 
+  const locked = !!existing && !editable;
+  const reward = (await rewardsFor([user.id], at)).get(user.id);
+  // Au vestiaire : il arme son poing en attendant la pesée, il fête quand elle est faite.
+  const fighter = fighterFor(user, existing?.weight ?? prev?.weight, { w: locked ? 172 : 184, spritePose: locked ? 'victoire' : 'elan' }, reward, await fighterStyle());
+
   return (
     <main className="mx-auto flex min-h-dvh max-w-[520px] flex-col">
-      <TopBar kicker={kicker} title="Pesée du matin" right={<Link href="/aide#quand-se-peser" aria-label="Quand me peser ? Mode d'emploi" className="grid size-11 place-items-center rounded-xl border-2 border-prune text-soleil"><Icon name="help" size={22} /></Link>} />
-      {nextFight !== null && !existing ? (
-        <p className="flex items-center gap-2 px-4 pt-4 text-[15px]">
-          <Icon name="clock" size={18} className="shrink-0 text-soleil" />
-          <span><Countdown className="font-bold text-soleil" prefix="Combat dans" target={nextFight} serverNow={at.getTime()} done="C'est l'heure du combat !" /> : pèse-toi avant.</span>
-        </p>
-      ) : null}
+      <TopBar kicker={kicker} title="Pesée du matin" right={<Link href="/aide#quand-se-peser" aria-label="Quand me peser ? Mode d'emploi" className="grid size-11 place-items-center rounded-xl border-2 border-prune bg-violet text-soleil"><Icon name="help" size={22} /></Link>} />
+      <RingScene place="vestiaire" height={228} className="border-b-[5px] border-encre">
+        <div className="absolute -bottom-2 left-0"><div className="bdx-idle" style={{ transformOrigin: '50% 94%' }}><Fighter cfg={fighter} /></div></div>
+        <div className="bulle absolute left-[44%] right-4 top-8 py-2.5">
+          <span className="block font-display text-[21px] leading-[1.1]">{locked ? <>C’est fait, {displayName(user)} !</> : existing ? 'Une erreur ? On corrige.' : <>Ton coup t’attend, {displayName(user)} !</>}</span>
+          <span className="mt-1 block text-[13.5px] leading-snug">
+            {locked ? 'Reviens demain matin.'
+              : existing ? 'Possible pendant 10 minutes.'
+              : nextFight !== null ? <><Countdown className="font-bold" prefix="Combat dans" target={nextFight} serverNow={at.getTime()} done="C'est l'heure du combat !" />.</>
+              : 'Au réveil, c’est l’idéal.'}
+          </span>
+        </div>
+      </RingScene>
       <WeighForm
-        name={displayName(user)}
         initial={existing?.weight ?? prev?.weight ?? 75}
         last={prev?.weight ?? null}
         existing={existing ? { weight: existing.weight, editable } : null}
