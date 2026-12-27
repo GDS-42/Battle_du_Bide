@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { appUrl, requireFighter } from '@/lib/auth';
 import {
   bossFighter, battleStatus, computeState, displayName, endDateOf, fighterFor, fightPending, loadBundle, previewFor, recentFeed,
-  roundOf, sideMembers, sideName, superState, warmupLabel, shownWeight, afterBell
+  roundOf, sideMembers, sideName, superState, warmupLabel, shownWeight, afterBell, boostsNow
 } from '@/lib/battles';
 import { beltHeld, roundPairings } from '@/lib/engine/battle';
 import { FLAME_DECOR, ringFlame } from '@/lib/engine/flame';
@@ -112,6 +112,7 @@ export default async function RingPage({ params, searchParams }: { params: Promi
   const last = nights[0]?.date === until ? nights[0] : undefined;
   const lastScore = last ? (last.ko ? 'K.O. !' : `${last.dealt} PV infligés, ${last.taken} encaissés`) : null;
   const evenings = nights.filter((e) => e.date !== until).slice(0, 13);
+  const helps = boostsNow(bundle).map((h) => ({ ...h, name: displayName(bundle.members.find((m) => m.userId === h.userId)!.user) }));
   const showLoss = !!me?.startWeight && today >= b.startDate;
   const feedRows = await recentFeed(id, 30);
   const { round: rNum, day: dNum } = roundOf(b, inBattle ? today : until ?? b.startDate);
@@ -259,6 +260,11 @@ export default async function RingPage({ params, searchParams }: { params: Promi
                   ) : null}
                 </>
               )}
+              {helps.length ? (
+                <p className="text-[13px] leading-snug text-lilas">
+                  <Link href="/aide#coups" className="font-bold text-creme underline">Coup de pouce</Link> sur les crochets : {helps.map((h) => `${h.name} +${h.pct} %`).join(', ')}.
+                </p>
+              ) : null}
               {inBattle ? (
                 <div className="flex items-center gap-4 border-t-2 border-prune pt-2.5 text-[14px]">
                   <span className="flex items-center gap-1.5"><Sticker name="flamme" size={24} />Combo <b className="text-soleil">×{mine0?.combo ?? 0}</b></span>

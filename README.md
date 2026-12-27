@@ -9,10 +9,11 @@ Chaque matin, ta pesée charge ton coup. À 21 h, les combattants montent sur le
 
 - **Connexion sans mot de passe** (lien magique par e-mail).
 - **Ton combattant** : 12 personnages prêts à jouer, à retoucher (peau, visage, coiffure, barbe, accessoires, âge, tenue, couleurs). Sa corpulence suit ton IMC réel et s'affine au fil des semaines (« Transformation ! »).
-- **Look « BD »** (look par défaut) : trois catcheurs masqués dessinés à l'encre, une couleur au choix, et un replay du soir en combat animé. L'ancien dessin revient pour tous par `BDB_FIGHTER_STYLE=svg`, ou sur un seul appareil par `/look/svg`.
+- **Look « BD »** (look par défaut) : douze catcheurs masqués dessinés à l'encre, de tous âges et de toutes origines, une couleur au choix, et un replay du soir en combat animé. L'ancien dessin revient pour tous par `BDB_FIGHTER_STYLE=svg`, ou sur un seul appareil par `/look/svg`.
 - **Battles** en duel, tournoi (3 à 8) ou équipes de 2 ; invitation par lien ou Signal ; date de départ au choix (dès le soir même) ; 4, 8 ou 12 rounds de 7 jours ; enjeu : gage, cagnotte déclarative ou honneur ; mode pudique (des %, jamais de kilos) ou transparent ; commentateur bon enfant ou trash talk.
 - **La pesée du matin** en 10 secondes, puis l'écran **« Coup chargé »** : jab, crochet, jauge de super, garde. Un ou deux jours sautés d'affilée ne pénalisent pas (**jour off**).
 - **Le sport du jour** : une séance déclarée en deux gestes ajoute un uppercut de 3 PV au combat du soir.
+- **Le coup de pouce** : deux questions facultatives (ton âge, tes journées assises ou actives) renforcent un peu tes crochets, de 0 à 20 %. Tes rivaux voient le total, jamais tes réponses.
 - **Le combat du soir** rejoué en animation, avec barres de vie, éclats, commentateur, vrais bruits de coups, public qui réagit et réactions des joueurs.
 - **Le ring** : face-à-face, classement, rounds, flamme du ring (les jours d'affilée où tout le monde s'est pesé embellissent le décor à 7, 14 et 30 jours), fil de provocations, coups de coude, finale avec ceinture et partage de la cagnotte, revanche en un clic.
 - **Notifications** (rappel du matin, combat prêt, série en jeu) et **app installable** sur l'écran d'accueil.

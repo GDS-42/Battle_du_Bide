@@ -5,7 +5,7 @@ import type { PairingDay, PlayerAttack, SideAttack } from './types';
 const NAMES = { marc: 'Marc', julie: 'Julie', boss: 'Le Bide' };
 
 function member(o: Partial<PlayerAttack> = {}): PlayerAttack {
-  return { weighed: true, late: false, combo: 3, flagged: false, jab: 4, crochet: 0, crochetPct: 0, super: 0, sport: 0, off: false, total: 4, blocked: true, gardeUsed: false, ...o };
+  return { weighed: true, late: false, combo: 3, flagged: false, jab: 4, crochet: 0, crochetPct: 0, boost: 0, super: 0, sport: 0, off: false, total: 4, blocked: true, gardeUsed: false, ...o };
 }
 function side(uid: string, o: Partial<PlayerAttack> = {}): SideAttack {
   const m = member(o);

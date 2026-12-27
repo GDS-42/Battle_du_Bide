@@ -62,7 +62,7 @@ export function rivalsOn(b: EngineBattle, userId: string, date: string): { oppon
 }
 
 function emptyAttack(): PlayerAttack {
-  return { weighed: false, late: false, combo: 0, flagged: false, jab: 0, crochet: 0, crochetPct: 0, super: 0, sport: 0, total: 0, off: false, blocked: false, gardeUsed: false };
+  return { weighed: false, late: false, combo: 0, flagged: false, jab: 0, crochet: 0, crochetPct: 0, boost: 0, super: 0, sport: 0, total: 0, off: false, blocked: false, gardeUsed: false };
 }
 
 /** Une pesée par jour : la première. */
@@ -82,7 +82,7 @@ export interface PlayerSim {
 /** Simule un joueur du jour de départ jusqu'à `until` (inclus). */
 export function simulatePlayer(
   userId: string,
-  input: Pick<EngineInput, 'weighIns' | 'supers' | 'sports'>,
+  input: Pick<EngineInput, 'weighIns' | 'supers' | 'sports' | 'boosts'>,
   startDate: string,
   until: string
 ): PlayerSim {
@@ -94,6 +94,9 @@ export function simulatePlayer(
 
   const sports = new Map<string, number>();
   for (const s of input.sports ?? []) if (s.userId === userId) sports.set(s.date, (sports.get(s.date) ?? 0) + 1);
+
+  const boosts = (input.boosts ?? []).filter((x) => x.userId === userId);
+  const boostOn = (d: string) => boosts.reduce((pct, x) => (x.from <= d ? x.pct : pct), 0);
 
   const warmDays = [...byDay.entries()].filter(([d]) => d < startDate);
   const warm = warmDays.map(([, w]) => w);
@@ -115,6 +118,7 @@ export function simulatePlayer(
     const w = byDay.get(d);
     const att = emptyAttack();
     att.sport = RULES.SPORT_DAMAGE * (sports.get(d) ?? 0);
+    att.boost = boostOn(d);
     const late = lateDays.has(d);
     // Jour off : pas de pesée à l'heure du combat, mais la dernière est récente. Le jab part tout seul. Une pesée tardive
     // n'y change rien : le combat est déjà révélé, il doit rester tel quel.
@@ -154,7 +158,7 @@ export function simulatePlayer(
         if (accepted && roundLow !== null && trend < roundLow - 1e-9) {
           const pct = ((roundLow - trend) / startWeight) * 100;
           att.crochetPct = Math.round(pct * 100) / 100;
-          att.crochet = r1(RULES.CROCHET_PER_PCT * pct);
+          att.crochet = r1(RULES.CROCHET_PER_PCT * pct * (1 + att.boost / 100));
           roundLow = trend;
         } else {
           att.blocked = true;

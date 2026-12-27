@@ -10,6 +10,7 @@ import { armSuper } from '@/app/actions/battle';
 import { BADGES } from '@/lib/engine/badges';
 import { RULES } from '@/lib/engine/rules';
 import { stageLabel, bmi, bmiView, stepOfStage } from '@/lib/engine/silhouette';
+import { lastBoost } from '@/lib/boost-log';
 import { rewardsFor } from '@/lib/career';
 import { fighterStyle } from '@/lib/look';
 import { personalSeries } from '@/lib/progress';
@@ -39,7 +40,7 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
   if (!wi) redirect('/pesee');
   const g = await personalSeries(user.id, today);
   const reward = (await rewardsFor([user.id], at)).get(user.id);
-  const [live, sport] = await Promise.all([liveBattles(user.id), sportToday(user, at)]);
+  const [live, sport, help] = await Promise.all([liveBattles(user.id), sportToday(user, at), lastBoost(user.id)]);
   const [from, to] = (sp.transfo ?? '').split('-');
   const transfo = STAGE_K[from] !== undefined && STAGE_K[to] !== undefined ? { from, to } : null;
   const newBadges = (sp.badges ?? '').split(',').map((k) => BADGES.find((x) => x.key === k)).filter((x) => !!x);
@@ -141,7 +142,7 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
             ) : (
               <>
                 <Line art="jab" k="Jab" d={`Pesée du jour · combo ×${p.combo}`} v={p.attack.jab} />
-                <Line art="crochet" k="Crochet" d={p.attack.crochet > 0 ? `Tendance −${fmt(p.attack.crochetPct, 2)} %, nouveau plus bas du round` : p.attack.flagged ? 'Pesée inhabituelle : à confirmer demain' : 'Bloqué : la tendance n’a pas battu ton plus bas du round'} v={p.attack.crochet} dim={p.attack.crochet === 0} />
+                <Line art="crochet" k="Crochet" d={p.attack.crochet > 0 ? `Tendance −${fmt(p.attack.crochetPct, 2)} %, nouveau plus bas du round${p.attack.boost ? `, coup de pouce +${p.attack.boost} %` : ''}` : p.attack.flagged ? 'Pesée inhabituelle : à confirmer demain' : 'Bloqué : la tendance n’a pas battu ton plus bas du round'} v={p.attack.crochet} dim={p.attack.crochet === 0} />
                 {p.attack.sport > 0 ? <Line art="uppercut" k="Uppercut" d="Ta séance de sport" v={p.attack.sport} /> : null}
                 {p.attack.super > 0 ? <Line art="eclair" k="Super" d={`« ${user.superMove || 'Le Super Coup'} »`} v={p.attack.super} /> : null}
                 <div className="flex items-end justify-between gap-3 border-t-2 border-prune pt-3">
@@ -167,6 +168,15 @@ export default async function CoupPage({ searchParams }: { searchParams: Promise
             <Link href={`/battles/${b.id}`} className="btn btn-violet min-h-12 text-base">VOIR LE RING</Link>
           </div>
         ))}
+
+        {/* Proposé tant que le joueur n'a pas répondu, même « non merci ». */}
+        {!help ? (
+          <Link href="/profil#coup-de-pouce" className="card-line flex items-center gap-3 px-3 py-2.5">
+            <Sticker name="gants" size={46} />
+            <span className="min-w-0 flex-1 text-[14px] leading-snug"><b>40 ans passés ? Assis toute la journée ?</b> Prends ton coup de pouce : tes crochets cogneront plus fort.</span>
+            <Icon name="back" size={16} className="rotate-180 text-lilas" />
+          </Link>
+        ) : null}
 
         <div className="mt-2 flex flex-col gap-2.5">
           <SectionTitle right={<Link href="/profil#courbe" className="-my-3 flex min-h-11 items-center font-bold text-soleil underline">Toute ma courbe</Link>}>Ta tendance</SectionTitle>

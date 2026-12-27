@@ -8,6 +8,7 @@ import { pushSubscriptions } from '@/lib/db/schema';
 import { displayName, fighterFor } from '@/lib/battles';
 import type { BadgeState } from '@/lib/engine/badges';
 import { bmi, bmiView, stageLabel } from '@/lib/engine/silhouette';
+import { lastBoost } from '@/lib/boost-log';
 import { careerFor, rewardsFor } from '@/lib/career';
 import { vapidPublicKey } from '@/lib/push';
 import { fighterStyle } from '@/lib/look';
@@ -16,6 +17,7 @@ import { logout } from '@/app/actions/auth';
 import { deleteAccount } from '@/app/actions/profile';
 import { Fighter } from '@/components/Fighter';
 import { Portrait } from '@/components/Portrait';
+import { BoostBox } from '@/components/BoostBox';
 import { WeightChart } from '@/components/WeightChart';
 import { lostAs, pace, stepAround, weekly, type Pace, type Week } from '@/lib/weight-story';
 import { shortDate } from '@/lib/weight-chart';
@@ -45,6 +47,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
   const lost = g.firstWeight !== null && g.trend !== null ? g.firstWeight - g.trend : null;
   // IMC en clair et prochain palier : comme la courbe, visibles par le joueur seul.
   const view = bmiView(g.trend ?? g.last, g.firstWeight, user.heightCm);
+  const help = await lastBoost(user.id);
   const rhythm = pace(g.days), weeks = weekly(g.days), asObject = lost !== null ? lostAs(lost) : null;
   const subs = (await db.select({ id: pushSubscriptions.id }).from(pushSubscriptions).where(eq(pushSubscriptions.userId, user.id))).length;
 
@@ -171,6 +174,11 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
             </div>
           ) : null}
           <Link href="/combattant?next=/profil" className="btn btn-soleil mt-1 w-full px-3 text-[min(19px,5vw)]">RETOUCHER MON COMBATTANT</Link>
+        </section>
+
+        <section id="coup-de-pouce" className="flex scroll-mt-4 flex-col gap-3">
+          <SectionTitle right={help?.pct ? <b className="text-soleil">+{help.pct} %</b> : null}>Coup de pouce</SectionTitle>
+          <BoostBox saved={help ? { age: help.age, day: help.day } : null} />
         </section>
 
         {/* L'intendance, regroupée et calme */}

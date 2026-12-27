@@ -41,6 +41,13 @@ export const RULES = {
   OFF_FROM: '2026-12-29',
   /** Sport : PV ajoutés au coup du soir par séance déclarée (une par jour). */
   SPORT_DAMAGE: 3,
+  /**
+   * Coup de pouce : % ajoutés au crochet, selon l'âge et ce que l'on bouge dans la journée, hors sport. À effort égal, le
+   * poids descend moins vite quand on dépense moins. Un bonus, jamais une pénalité ; facultatif et privé (voir lib/boost.ts).
+   * La taille n'y est pas : tous les coups sont déjà en % du poids de départ.
+   */
+  BOOST_AGE: { moins40: 0, de40a59: 5, plus60: 10 },
+  BOOST_DAY: { bouge: 0, debout: 5, assis: 10 },
   /** Variation quotidienne au-delà de laquelle une pesée est « à confirmer ». */
   ANOMALY: 0.02,
   /** Tolérance de confirmation d'une pesée signalée. */

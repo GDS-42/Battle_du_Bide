@@ -2,7 +2,7 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
 import { db } from './db';
-import { battleMembers, battles, feed, reactions, sports, supers, users, weighIns, type Battle, type Sport, type User } from './db/schema';
+import { battleMembers, battles, boosts, feed, reactions, sports, supers, users, weighIns, type Battle, type Boost, type Sport, type User } from './db/schema';
 import { battleEndDate, buildSides, playerDayPreview, simulateBattle } from './engine/battle';
 import { roundRecap, type RoundRecap } from './engine/recap';
 import { BOSS_ID, BOSS_NAME } from './engine/rules';
@@ -58,6 +58,8 @@ export interface Bundle {
   weighIns: (typeof weighIns.$inferSelect)[];
   supers: (typeof supers.$inferSelect)[];
   sports: Sport[];
+  /** Coups de pouce déclarés par les joueurs, du plus ancien au plus récent. */
+  boosts: Boost[];
 }
 
 /**
@@ -99,13 +101,14 @@ export async function loadBundle(battleId: string): Promise<Bundle | null> {
   const members = rows.map((r) => ({ userId: r.u.id, team: r.m.team, joinedAt: r.m.joinedAt, user: r.u }));
   const battle = await settleStart(row, members);
   const ids = members.map((m) => m.userId);
-  const [wi, sp, st] = await Promise.all([
+  const [wi, sp, st, bo] = await Promise.all([
     ids.length ? db.select().from(weighIns).where(and(inArray(weighIns.userId, ids), gte(weighIns.date, addDays(battle.startDate, -21)))).orderBy(asc(weighIns.date)) : [],
     db.select().from(supers).where(eq(supers.battleId, battleId)),
     // Une séance déclarée la veille au soir, après la cloche, compte au premier combat : d'où le jour de marge.
-    ids.length ? db.select().from(sports).where(and(inArray(sports.userId, ids), gte(sports.date, addDays(battle.startDate, -1)))) : []
+    ids.length ? db.select().from(sports).where(and(inArray(sports.userId, ids), gte(sports.date, addDays(battle.startDate, -1)))) : [],
+    ids.length ? db.select().from(boosts).where(inArray(boosts.userId, ids)).orderBy(asc(boosts.createdAt)) : []
   ]);
-  return { battle, members, weighIns: wi, supers: sp, sports: st };
+  return { battle, members, weighIns: wi, supers: sp, sports: st, boosts: bo };
 }
 
 /** Une action faite à cet instant est-elle arrivée après la cloche du combat de `date` ? */
@@ -124,6 +127,20 @@ export function sportEvening(b: Pick<Battle, 'fightTime' | 'timezone' | 'startDa
   return d <= battleEndDate(b) ? d : null;
 }
 
+/** Premier combat où compte un coup de pouce : le premier dont la cloche n'avait pas encore sonné. Un combat joué ne bouge plus. */
+export function boostFrom(b: Pick<Battle, 'fightTime' | 'timezone'>, createdAt: Date): string {
+  const d = localDate(createdAt, b.timezone);
+  return afterBell(b, d, createdAt) ? addDays(d, 1) : d;
+}
+
+/** Coup de pouce actuel de chaque joueur qui en a un, en %. Le total seul : ses réponses ne regardent que lui. */
+export function boostsNow(bundle: Bundle): { userId: string; pct: number }[] {
+  return bundle.members.flatMap((m) => {
+    const pct = bundle.boosts.findLast((x) => x.userId === m.userId)?.pct ?? 0;
+    return pct > 0 ? [{ userId: m.userId, pct }] : [];
+  });
+}
+
 /**
  * Entrée du moteur. Une pesée faite après l'heure du combat est marquée « tardive » : elle ne donne
  * pas de coup ce soir-là (le combat déjà révélé ne change pas), mais compte pour la série et la tendance.
@@ -139,7 +156,8 @@ export function engineInput(bundle: Bundle): EngineInput {
       late: w.date >= b.startDate && w.date <= end && afterBell(b, w.date, w.createdAt)
     })),
     supers: bundle.supers.map((s) => ({ userId: s.userId, date: s.date })),
-    sports: bundle.sports.flatMap((s) => { const date = sportEvening(b, s); return date ? [{ userId: s.userId, date }] : []; })
+    sports: bundle.sports.flatMap((s) => { const date = sportEvening(b, s); return date ? [{ userId: s.userId, date }] : []; }),
+    boosts: bundle.boosts.map((x) => ({ userId: x.userId, from: boostFrom(b, x.createdAt), pct: x.pct }))
   };
 }
 

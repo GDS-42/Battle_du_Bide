@@ -51,6 +51,8 @@ src/
     db/                         schéma Drizzle, connexion, migrations
     battles.ts, weighin.ts      chargement des données, règles d'écriture
     sport.ts, sport-log.ts      activités proposées ; séance du jour (déclarer, annuler)
+    boost.ts, boost-log.ts      coup de pouce : questions et bonus ; réponses du joueur
+    weight-chart.ts, weight-story.ts  géométrie de la courbe ; rythme, semaines, palier à venir (purs, testés)
     serie.ts                    ce que risque la série ce soir : alerte et texte du ring (pur, testé)
     career.ts                   palmarès, badges et récompenses portées par le combattant (calculés, jamais stockés)
     notify.ts, push.ts          tâche planifiée et notifications
@@ -70,7 +72,7 @@ Tout le jeu tient dans [`src/lib/engine/`](../src/lib/engine/) : des **fonctions
 - **Tendance** : moyenne mobile exponentielle (α = 0,2). Une pesée qui s'écarte de plus de 2 % est « à confirmer » et ne compte qu'une fois confirmée le lendemain (à 1 % près).
 - **Date de départ** : choisie par l'organisateur (d'aujourd'hui à 60 jours, voir `src/lib/start-date.ts`), modifiable tant qu'aucun combat n'a été joué. Le moteur ne dépend pas du jour de la semaine : un round = 7 jours comptés depuis `startDate`.
 - **Poids de départ** : moyenne des 3 dernières pesées d'échauffement (avant le jour de départ), sinon la première pesée de la battle.
-- **Coups** : jab de 4 à 6 PV selon le combo (paliers à 7 et 21 jours), crochet de 50 PV par point de pourcentage sous le plus bas du round, super de +15 PV quand la jauge (7 crans) est pleine et armée, uppercut de +3 PV par séance de sport. Pas de plafond.
+- **Coups** : jab de 4 à 6 PV selon le combo (paliers à 7 et 21 jours), crochet de 50 PV par point de pourcentage sous le plus bas du round, super de +15 PV quand la jauge (7 crans) est pleine et armée, uppercut de +3 PV par séance de sport. Le **coup de pouce** (`RULES.BOOST_AGE`, `RULES.BOOST_DAY`) ajoute de 0 à 20 % au crochet. Pas de plafond.
 - **Jour off** (`isOffDay`, [`rules.ts`](../src/lib/engine/rules.ts)) : au plus deux jours depuis la dernière pesée. Le jab part tout seul au palier du combo ; combo, gardes et jauge ne bougent pas. À la pesée suivante, la tendance passe d'abord par les jours sautés (interpolation linéaire). La même fonction sert au combat, à la flamme du ring et aux séries du profil.
 - **Rounds** : une semaine, 150 PV par camp, K.O. à 0. Un K.O. marque un point et le duel **reprend le lendemain soir**, barres pleines. Vainqueur du round : le plus de K.O., puis les PV restants, puis le nombre de pesées. Champion : victoires, puis dégâts infligés.
 - **Changer une règle sans réécrire le passé.** Comme tout est recalculé, une règle modifiée s'appliquerait aussi aux soirées déjà jouées. Une règle nouvelle porte donc une **date de bascule** dans le barème : `RULES.OFF_FROM` (29 décembre 2026) pour les jours off, `RULES.KO_REVIVE_FROM` (17 novembre 2026) pour la reprise après K.O. Avant cette date, un K.O. arrêtait le round pour ce duel (soirs suivants sans combat) ; ce calcul reste dans `simulateBattle` et les soirées antérieures le gardent, à l'identique. Un duel arrêté par un K.O. avant la bascule, dans un round encore en cours ce jour-là, reprend au premier combat qui suit.
@@ -78,7 +80,7 @@ Tout le jeu tient dans [`src/lib/engine/`](../src/lib/engine/) : des **fonctions
 - **Flamme du ring** (`ringFlame`, [`flame.ts`](../src/lib/engine/flame.ts)) : nombre de jours d'affilée où tous les joueurs se sont pesés. Elle est calculée jusqu'à aujourd'hui, et non jusqu'au dernier combat révélé : savoir qui s'est pesé n'est pas un secret. Une pesée tardive compte, une garde non, un jour off met la flamme en pause, et la journée en cours ne casse pas la flamme tant qu'elle n'est pas finie. Le décor du ring s'embellit à 7, 14 et 30 jours ; le palier suit la meilleure flamme de la battle, donc un décor gagné reste acquis.
 - Barème : [`rules.ts`](../src/lib/engine/rules.ts). Règles détaillées : [concept, §5](01-concept.md).
 
-**Règle d'équité du soir.** Une pesée ne frappe au combat d'une date que si elle a été saisie **avant l'heure du combat** de cette battle, ce jour-là. Saisie après, elle est « tardive » : elle ne change pas le coup de ce soir-là, mais elle compte pour la série, la jauge et la tendance. Une séance de sport déclarée après l'heure du combat compte, elle, au combat du lendemain (`engineInput`, `src/lib/battles.ts`). Un combat révélé ne peut donc plus changer. La première pesée du jour est corrigeable 10 minutes, jamais après un combat déjà joué.
+**Règle d'équité du soir.** Une pesée ne frappe au combat d'une date que si elle a été saisie **avant l'heure du combat** de cette battle, ce jour-là. Saisie après, elle est « tardive » : elle ne change pas le coup de ce soir-là, mais elle compte pour la série, la jauge et la tendance. Une séance de sport déclarée après l'heure du combat compte, elle, au combat du lendemain (`engineInput`, `src/lib/battles.ts`). Même principe pour le coup de pouce : la table `boosts` garde une ligne par changement, jamais modifiée, et chaque ligne vaut à partir du premier combat dont la cloche n'avait pas sonné (`boostFrom`). Un combat révélé ne peut donc plus changer. La première pesée du jour est corrigeable 10 minutes, jamais après un combat déjà joué.
 
 **Départ effectif** (`settleStart`, `src/lib/battles.ts`). À chaque chargement d'une battle non démarrée dont l'heure du premier combat est passée : s'il y a au moins deux camps, `battles.started` passe à vrai et les inscriptions ferment ; sinon `startDate` est reportée au prochain soir. Personne n'affronte Le Bide faute d'adversaire, et aucun combat joué n'est réécrit.
 
@@ -86,7 +88,7 @@ Tout le jeu tient dans [`src/lib/engine/`](../src/lib/engine/) : des **fonctions
 
 ## 4. Données
 
-Tables principales ([`schema.ts`](../src/lib/db/schema.ts)) : `users` (profil, combattant en JSON, taille, heure de pesée, fuseau ; le JSON peut porter en plus le combattant dessiné choisi et sa couleur, `bd` et `bdColor`), `battles` (format, rounds, date de début, heure du combat, enjeu, confidentialité, ton), `battle_members`, `weighins` (une par joueur et par jour), `supers`, `feed` (provocations, transformations, coups de coude), `reactions`, `nudges`, `push_subscriptions`, `notif_log`, `sessions`, `login_tokens`.
+Tables principales ([`schema.ts`](../src/lib/db/schema.ts)) : `users` (profil, combattant en JSON, taille, heure de pesée, fuseau ; le JSON peut porter en plus le combattant dessiné choisi et sa couleur, `bd` et `bdColor`), `battles` (format, rounds, date de début, heure du combat, enjeu, confidentialité, ton), `battle_members`, `weighins` (une par joueur et par jour), `supers`, `sports` (une séance par joueur et par jour), `boosts` (âge et journées déclarés, et le bonus qu'ils donnaient), `feed` (provocations, transformations, coups de coude), `reactions`, `nudges`, `push_subscriptions`, `notif_log`, `sessions`, `login_tokens`.
 
 Les pesées appartiennent au **joueur**, pas à la battle : une même pesée compte dans toutes ses battles en cours.
 

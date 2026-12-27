@@ -268,6 +268,7 @@ S'engager devant les autres met aussi en jeu sa « face » : l'image de soi que 
 **Dans le jeu.**
 
 - **L'équité.** Tout est exprimé en % du poids de départ et calculé sur la tendance lissée. Une pesée faite après l'heure du combat ne frappe pas ce soir-là, et un combat révélé ne change plus. Le Bide, qui complète le tableau quand le nombre de camps est impair, frappe comme la moyenne des autres camps du soir, avec un minimum de 4 PV.
+- **Le coup de pouce** renforce un peu les crochets de ceux pour qui c'est plus lent : journées assises, 40 ans passés. Facultatif, plafonné à 20 %, jamais une pénalité. Il doit donner le sentiment d'un défi à sa mesure, pas décider du round.
 - **Des écarts serrés.** Chaque round repart à 150 PV et le crochet se mesure par rapport au plus bas du round : un joueur distancé au classement peut gagner le round suivant. Dans un round, celui qui est mis K.O. se relève le lendemain barre pleine et peut rendre le K.O.
 - **Plusieurs façons d'être bon.** Les 21 badges couvrent la régularité, la progression, le sport et le combat. Se peser donne toujours un jab, même quand le poids stagne.
 - **Des objectifs précis et proches** : le prochain palier du combo, la jauge de super, le badge suivant avec son compteur, et le **prochain palier d'IMC**, converti en kilos. Sa jauge part du poids de départ : la progression affichée est déjà entamée ([3.4](#34-lhabitude)). Franchir un palier donne un badge, et l'écran « Transformation ! » annonce le suivant.
@@ -280,6 +281,7 @@ S'engager devant les autres met aussi en jeu sa « face » : l'image de soi que 
 - La méta-analyse de 1999 reste débattue sur les récompenses matérielles, et des badges n'en sont pas.
 - L'étude de Hanus & Fox est une quasi-expérience sur 71 étudiants. Celle de Brown est discutée par des travaux ultérieurs.
 - Le score en % du poids de départ est la convention des concours de perte de poids, pas un choix validé par la recherche (voir [00-recherche.md](00-recherche.md), §10).
+- **Le coup de pouce est un choix de jeu, pas une mesure.** L'écart lié à l'âge est faible, et dans les essais les plus âgés perdent souvent davantage (voir [00-recherche.md](00-recherche.md), §13 bis). Un bonus déclaratif peut aussi se contester entre amis : d'où le total affiché à tous.
 - **Le palier d'IMC est un repère de jeu, pas un objectif médical.** L'IMC ne distingue pas le muscle de la graisse, les paliers 27 et 23 ne sont pas des seuils de l'OMS, et aucun essai ne montre qu'afficher un palier fasse maigrir davantage. L'accélération près du but et la progression entamée ont été mesurées sur des cartes de fidélité, pas sur des kilos.
 
 ### 3.9 Le rituel et le récit

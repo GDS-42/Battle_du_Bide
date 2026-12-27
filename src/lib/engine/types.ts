@@ -34,11 +34,15 @@ export interface EngineBattle {
   members: EngineMember[];
 }
 
+/** Coup de pouce d'un joueur, à partir du combat de cette date (le dernier déclaré l'emporte). */
+export interface EngineBoost { userId: string; from: string; pct: number }
+
 export interface EngineInput {
   battle: EngineBattle;
   weighIns: EngineWeighIn[];
   supers: EngineSuper[];
   sports?: EngineSport[];
+  boosts?: EngineBoost[];
 }
 
 /** Ce qu'un joueur charge comme coup un soir donné. */
@@ -54,6 +58,8 @@ export interface PlayerAttack {
   crochet: number;
   /** Baisse de tendance qui a provoqué le crochet, en % du poids de départ. */
   crochetPct: number;
+  /** Coup de pouce en vigueur ce soir-là, en % ajoutés au crochet (0 = aucun). Déjà compris dans `crochet`. */
+  boost: number;
   super: number;
   /** PV apportés par le sport du jour (l'uppercut). Il porte même sans pesée. */
   sport: number;

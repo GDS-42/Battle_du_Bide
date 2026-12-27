@@ -129,7 +129,24 @@ Chaque mécanique s'appuie sur un résultat de recherche. Le détail par étude 
 - **Le crochet est calculé par rapport au plus bas du round.** Au début de chaque round, la référence est ta tendance du premier jour du round. Tu ne frappes en crochet que lorsque tu descends sous ton meilleur niveau de la semaine. On ne gagne donc rien à faire du yo-yo, et une semaine ratée n'handicape pas la suivante : nouveau départ.
 - **Tout est en % du poids de départ**, pour que la comparaison reste équitable entre gabarits. Perdre 0,7 kg en partant de 98 kg (0,71 %) frappe aussi fort que perdre 0,45 kg en partant de 64 kg (0,70 %).
 
-- **Le sport reste un petit plus.** Trois PV, c'est moins qu'un jab : bouger se voit et se fête, mais ne remplace ni la pesée ni la tendance. Une seule séance compte par jour, pour ne pas pousser à en faire trop. C'est déclaratif, comme la pesée. Déclarée après la cloche, la séance frappe au combat du lendemain : elle n'est jamais perdue.
+- **Le sport reste un petit plus.** Trois PV, c'est moins qu'un jab : bouger se voit et se fête, mais ne remplace ni la pesée ni la tendance. Une seule séance compte par jour, pour ne pas pousser à en faire trop. C'est déclaratif, comme la pesée. Déclarée après la cloche, la séance frappe au combat du lendemain : elle n'est jamais perdue, sauf après la toute dernière cloche de la battle.
+
+**Le coup de pouce : tenir compte de l'âge et des journées.** À effort égal, le poids descend moins vite quand on dépense moins. Le joueur peut répondre à deux questions, dans son profil. Chaque réponse ajoute un petit bonus à ses **crochets**, et à eux seuls.
+
+| Réponse | Bonus sur le crochet |
+|---|---|
+| Journées plutôt assises (hors sport) | **+10 %** |
+| Souvent debout | **+5 %** |
+| Toujours en mouvement | aucun |
+| 40 à 59 ans | **+5 %** |
+| 60 ans et plus | **+10 %** |
+
+- **Un bonus, jamais une pénalité.** Les deux s'ajoutent, 20 % au maximum. Ne pas répondre ne coûte rien.
+- **La taille compte déjà** : tous les coups sont en % du poids de départ. Lui donner un bonus en plus la compterait deux fois.
+- **Petit exprès.** Pour 1 % de perte dans la semaine, +20 % ajoutent 10 PV sur une barre de 150. Cela resserre un round, sans jamais remplacer l'effort. Les chiffres viennent des ordres de grandeur connus (voir [00-recherche.md](00-recherche.md), §13 bis), arrondis à 5 % près.
+- **Privé.** On demande une tranche d'âge, pas une date de naissance. Les rivaux voient le total (« Nadia +15 % »), jamais les réponses : un bonus caché aurait l'air d'une erreur de calcul.
+- **Déclaratif**, comme la pesée et le sport. Un changement compte dès le prochain combat et ne touche jamais un combat déjà joué.
+- **Ce que la règle ne voit pas** : le sexe, les traitements, la ménopause, le sommeil. On a préféré deux questions claires à un questionnaire de santé.
 
 ### 5.2 Combo, super, jour off et garde
 
@@ -207,7 +224,7 @@ Le format signature : un face-à-face, un combat chaque soir et un round chaque 
 - Couples contre couples, binômes de potes ou de collègues.
 - **Une barre de vie commune** par équipe (150 PV).
 - **Dégâts de l'équipe = moyenne des dégâts de ses membres**, ce qui garde l'équilibre même si une équipe est incomplète un soir.
-- **Attaque combinée** : si les deux membres se sont pesés le même jour, l'équipe gagne +2 PV de dégâts. On se motive mutuellement.
+- **Attaque combinée** : si les deux membres se sont pesés le même jour (ou sont en jour off), l'équipe gagne +2 PV de dégâts. On se motive mutuellement.
 - Dans le replay, les deux équipiers sont sur le ring ensemble : le premier combat, le second se tient derrière lui et encaisse, tombe ou lève les bras avec lui.
 - Plusieurs équipes (3 ou 4) peuvent s'affronter en tournoi, sur le même principe que le tournoi individuel.
 

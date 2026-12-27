@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid
 } from 'drizzle-orm/pg-core';
+import type { AgeBand, DayKind } from '../boost';
 import type { SportKind } from '../sport';
 import type { FighterConfig } from '../fighter/types';
 
@@ -92,6 +93,18 @@ export const sports = pgTable('sports', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [primaryKey({ columns: [t.userId, t.date] })]);
 
+/**
+ * Coup de pouce : les réponses du joueur sur son âge et ses journées, et le bonus qu'elles donnaient ce jour-là. On ajoute
+ * une ligne à chaque changement, sans jamais en modifier : c'est ce qui empêche de réécrire un combat déjà joué.
+ */
+export const boosts = pgTable('boosts', {
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  age: text('age').$type<AgeBand>(),
+  day: text('day').$type<DayKind>(),
+  pct: integer('pct').notNull()
+}, (t) => [primaryKey({ columns: [t.userId, t.createdAt] })]);
+
 export const supers = pgTable('supers', {
   battleId: uuid('battle_id').notNull().references(() => battles.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
@@ -144,4 +157,5 @@ export type Battle = typeof battles.$inferSelect;
 export type Member = typeof battleMembers.$inferSelect;
 export type WeighIn = typeof weighIns.$inferSelect;
 export type Sport = typeof sports.$inferSelect;
+export type Boost = typeof boosts.$inferSelect;
 export type FeedItem = typeof feed.$inferSelect;

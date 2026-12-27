@@ -156,6 +156,21 @@ export default async function AidePage() {
             <Bullet>Ta tendance stagne ou remonte&nbsp;? Aucune sanction&nbsp;: ton jab part quand même, seul le crochet est bloqué.</Bullet>
             <Bullet>Tout est compté en % de ton poids de départ&nbsp;: petit ou grand gabarit, à effort égal, on frappe aussi fort.</Bullet>
           </ul>
+          <div className="card-line flex flex-col gap-2 px-4 py-3.5">
+            <h3 className="font-display text-[19px] leading-tight">Le coup de pouce</h3>
+            <p>
+              Assis toute la journée, ou quelques années de plus au compteur&nbsp;? À effort égal, le poids descend un peu moins vite.
+              Deux questions facultatives, dans ton <b>Profil</b>, renforcent tes crochets&nbsp;:
+            </p>
+            <ul className="flex flex-col gap-1.5">
+              <Bullet>journées plutôt assises <b className="text-soleil">+{RULES.BOOST_DAY.assis}&nbsp;%</b>, souvent debout <b className="text-soleil">+{RULES.BOOST_DAY.debout}&nbsp;%</b>&nbsp;;</Bullet>
+              <Bullet>40 à 59 ans <b className="text-soleil">+{RULES.BOOST_AGE.de40a59}&nbsp;%</b>, 60 ans et plus <b className="text-soleil">+{RULES.BOOST_AGE.plus60}&nbsp;%</b>.</Bullet>
+            </ul>
+            <p className="text-[14px] text-lilas">
+              Les deux s'ajoutent. Tes rivaux voient le total, jamais tes réponses. Un changement compte dès le prochain combat,
+              et ne touche pas ceux déjà joués.
+            </p>
+          </div>
         </Chapitre>
 
         {/* 5. Les jours sans pesée, la série et les gardes. */}

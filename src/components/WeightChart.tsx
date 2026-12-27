@@ -1,5 +1,5 @@
 'use client';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CHART, chartModel, shortDate, type ChartDay, type ChartMark, type ChartModel, type ChartTarget } from '@/lib/weight-chart';
 
 const kg = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -59,6 +59,14 @@ export function WeightChart({ days, periods = false, marks = [], target = null, 
     () => chartModel(days, { range: periods ? range : 30, marks, target, height: periods ? CHART.tall : CHART.H }),
     [days, periods, range, marks, target]
   );
+  // Au doigt, la bulle reste pour qu'on ait le temps de lire ; toucher ailleurs la referme.
+  const reading = sel !== null;
+  useEffect(() => {
+    if (!reading) return;
+    const close = (e: PointerEvent) => { if (!svg.current?.contains(e.target as Node)) setSel(null); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [reading]);
   if (!days.some((d) => d.weight !== null)) return <p className="text-sm text-lilas">Ta courbe démarre à ta première pesée.</p>;
 
   const { W, left, right, bottom } = CHART, H = m.height, floor = H - bottom;
@@ -131,7 +139,7 @@ export function WeightChart({ days, periods = false, marks = [], target = null, 
         </div>
         <div className="relative rounded-lg has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-soleil">
           <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="block w-full touch-pan-y select-none overflow-visible" role="img" aria-label={aria}
-            onPointerDown={(e) => pick(e.clientX)} onPointerMove={(e) => { if (e.pointerType === 'mouse' || e.pressure > 0) pick(e.clientX); }}
+            onPointerDown={(e) => pick(e.clientX)} onPointerMove={(e) => pick(e.clientX)}
             onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }} onPointerCancel={() => setSel(null)}>
             <defs>
               <linearGradient id={`${uid}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFD23D" stopOpacity=".3" /><stop offset="1" stopColor="#FFD23D" stopOpacity="0" /></linearGradient>
