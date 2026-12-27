@@ -208,6 +208,28 @@ export const SPRITES: Record<BdKey | 'bide', SpriteSet> = {
       blase: { c: [0.53, 0.50] },
     }
   },
+  sysadmin: {
+    poses: {
+      garde: { w: 87.3, h: 194, ax: 43.1, head: [47.7, 26.8], hand: [73.5, 52.8] },
+      jab: { w: 136, h: 171.3, ax: 58.4, head: [56.5, 25.3], hand: [122, 43.1] },
+      elan: { w: 110, h: 165.7, ax: 54.7, head: [69.9, 24.6], hand: [42.7, 12.1] },
+      touche: { w: 118.7, h: 182.7, ax: 49.9, head: [28.8, 29.2] },
+      victoire: { w: 117.3, h: 212, ax: 58.4, head: [58.3, 39.7], hand: [14.7, 13.5] },
+      dodo: { w: 87, h: 185, ax: 45.9, head: [54.2, 25.5] },
+      ko: { w: 177.3, h: 65, ax: 88.7, head: [31.6, 24.5] },
+      uppercut: { w: 101.7, h: 217, ax: 47.2, head: [39.8, 62.4], hand: [28.3, 15.9] },
+      vol: { w: 171.3, h: 118.7, ax: 85.6, head: [33.3, 24.4] },
+    },
+    faces: {
+      defi: { c: [0.52, 0.47], eye: [0.74, 0.46] },
+      rage: { c: [0.54, 0.47] },
+      panique: { c: [0.57, 0.46] },
+      impact: { c: [0.38, 0.47] },
+      sonne: { c: [0.52, 0.50] },
+      rire: { c: [0.44, 0.45] },
+      blase: { c: [0.54, 0.49] },
+    }
+  },
   lionne: {
     poses: {
       garde: { w: 86.7, h: 186, ax: 40.7, head: [49.2, 27], hand: [76.2, 50] },

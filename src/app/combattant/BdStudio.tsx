@@ -78,10 +78,11 @@ export function BdStudio({ initial, look, next }: { initial: StudioInitial; look
           </RingScene>
 
           <section className="flex flex-col gap-6 px-4 pb-6 pt-5">
-            <div className="grid grid-cols-4 gap-2 max-[359px]:gap-1.5" role="group" aria-label="Ton combattant">
+            {/* Quatre par ligne ; la dernière, incomplète, est centrée. */}
+            <div className="flex flex-wrap justify-center gap-2 max-[359px]:gap-1.5" role="group" aria-label="Ton combattant">
               {BD_KEYS.map((key) => (
                 <button key={key} type="button" onClick={() => choose(key)} aria-pressed={key === bd}
-                  className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border-[3px] border-encre text-center ${key === bd ? 'bg-soleil text-encre shadow-[0_0_0_3px_#FFD23D,0_8px_0_#140A22]' : 'bg-violet-2 shadow-[0_5px_0_#140A22]'}`}>
+                  className={`flex w-[calc(25%-6.5px)] min-w-0 flex-col overflow-hidden rounded-2xl max-[359px]:w-[calc(25%-5px)] border-[3px] border-encre text-center ${key === bd ? 'bg-soleil text-encre shadow-[0_0_0_3px_#FFD23D,0_8px_0_#140A22]' : 'bg-violet-2 shadow-[0_5px_0_#140A22]'}`}>
                   <span className="relative block h-[78px] w-full shrink-0 overflow-hidden border-b-[3px] border-encre bg-[linear-gradient(180deg,#E8287C,#F7893B_60%,#FFD23D)]">
                     <span className="absolute left-1/2 top-0.5 -ml-[63px]"><BdFighter look={key === bd ? shown : { who: key, color: null }} pose="garde" w={126} /></span>
                   </span>
