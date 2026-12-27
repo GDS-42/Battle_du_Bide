@@ -78,7 +78,24 @@ Le générateur de l'app ([`src/lib/fighter/gen.ts`](../src/lib/fighter/gen.ts))
 
 La façon dont le jeu montre le combattant par défaut (le tracé du générateur, ci-dessus, reste le repli) : des catcheurs **masqués**, dessinés à l'encre dans l'esprit de la BD franco-belge, une image par pose. Le masque laisse voir les yeux et la bouche. On se reconnaît à un masque et à une couleur, pas à un visage.
 
-- **Trois combattants au choix** : Le Bulldozer (rond et têtu, rouge), El Tornado (grand et costaud, vert) et La Fusée (vive et nerveuse, bleu). Le Bide a aussi son dessin.
+- **Douze combattants au choix**, pour qu'un maximum de monde s'y retrouve : des ronds et des minces, des jeunes et des seniors, des femmes et des hommes, des peaux, des yeux et des cheveux de partout. Le Bide a aussi son dessin.
+
+  | Combattant | Allure | Couleur | Liseré |
+  |---|---|---|---|
+  | Le Bulldozer | rond et têtu, peau claire | rouge | blanc |
+  | La Reine du Ring | ronde et royale, peau noire, chignon afro | magenta | or |
+  | El Tornado | grand et costaud, peau mate | vert | or |
+  | La Comète | nette et précise, chinoise, longue queue-de-cheval noire | bleu | blanc |
+  | Le Groove | cool et souple, peau noire, petites dreads | jaune | noir |
+  | La Mamie Cogneuse | petite et redoutable, chignon blanc et lunettes | prune | blanc |
+  | Le Capitaine | calme et solide, arabe, barbe noire et cheveux bouclés | prune | or |
+  | La Fusée | vive et nerveuse, peau mate, queue-de-cheval | bleu | magenta |
+  | Le Geek | grand et malin, très mince, lunettes carrées | bleu | or |
+  | La Lionne | crinière rousse, taches de rousseur, silhouette de tous les jours | vert | blanc |
+  | Le Maestro | généreux et théâtral, tamoul, moustache et mèche grise | magenta | blanc |
+  | Papy Uppercut | vieille école, sec, moustache blanche | rouge | blanc |
+
+  **Règle de casting.** Un nom et un caractère, jamais une origine : pas de costume traditionnel, pas de symbole national, pas de cliché. Tous sont des athlètes d'aujourd'hui, avec la même dignité.
 - **Une couleur par joueur**, pour le masque, la tenue et les gants ensemble : la palette du jeu, moins la couleur du liseré du combattant (sept teintes). Elle s'applique par un calque CSS : le gris du dessin (plis et ombres) multiplié par la teinte, limité à sa zone par un masque. Aucune image n'est recalculée.
 - **Neuf poses** par combattant : garde, jab, élan, uppercut, coup encaissé, vol plané, K.O., victoire, endormi.
 - **Sept gros plans d'expression** par combattant : défi, rage, panique, coup reçu, sonné, moqueur, blasé. Grotesques et drôles, jamais moqueurs du corps.

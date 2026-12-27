@@ -4,7 +4,11 @@ import { MAIN_COLOR_OPTIONS, PRESETS } from './presets';
 import { SPRITES, type FaceMeta, type PoseMeta } from './bd-sprites';
 import type { BdKey, FighterConfig, Pose, SpriteLook } from './types';
 
-export const BD_KEYS = ['bulldozer', 'tornado', 'fusee'] as const satisfies readonly BdKey[];
+/** Les combattants au choix, dans l'ordre du studio (les gabarits et les visages se mêlent dès la première ligne). */
+export const BD_KEYS = [
+  'bulldozer', 'reine', 'tornado', 'comete', 'groove', 'mamie',
+  'capitaine', 'fusee', 'geek', 'lionne', 'maestro', 'papy'
+] as const satisfies readonly BdKey[];
 export const BD_BASE = '/bd/v1/';
 
 export interface BdInfo {
@@ -19,8 +23,17 @@ export interface BdInfo {
 }
 export const BD_CAST: Record<BdKey, BdInfo> = {
   bulldozer: { name: 'Le Bulldozer', move: 'Le Rouleau Compresseur', tag: 'Rond et têtu', color: '#D22B3A', trim: '#F4F1EA' },
+  reine: { name: 'La Reine du Ring', move: 'Le Sceptre Royal', tag: 'Ronde et royale', color: '#E8287C', trim: '#FFD23D' },
   tornado: { name: 'El Tornado', move: 'La Tornade Tropicale', tag: 'Grand et costaud', color: '#2E9E6B', trim: '#FFD23D' },
-  fusee: { name: 'La Fusée', move: 'La Raclette Volante', tag: 'Vive et nerveuse', color: '#2BB5FF', trim: '#E8287C' }
+  comete: { name: 'La Comète', move: "L'Impact Cosmique", tag: 'Nette et précise', color: '#2BB5FF', trim: '#F4F1EA' },
+  groove: { name: 'Le Groove', move: 'La Boule à Facettes', tag: 'Cool et souple', color: '#FFD23D', trim: '#140A22' },
+  mamie: { name: 'La Mamie Cogneuse', move: 'Le Coup du Sac à Main', tag: 'Petite et redoutable', color: '#5A2A7A', trim: '#F4F1EA' },
+  capitaine: { name: 'Le Capitaine', move: 'Le Carton Rouge', tag: 'Calme et solide', color: '#5A2A7A', trim: '#FFD23D' },
+  fusee: { name: 'La Fusée', move: 'La Raclette Volante', tag: 'Vive et nerveuse', color: '#2BB5FF', trim: '#E8287C' },
+  geek: { name: 'Le Geek', move: 'Le Ctrl+Alt+Suppr', tag: 'Grand et malin', color: '#2BB5FF', trim: '#FFD23D' },
+  lionne: { name: 'La Lionne', move: 'Le Rugissement', tag: 'Crinière au vent', color: '#2E9E6B', trim: '#F4F1EA' },
+  maestro: { name: 'Le Maestro', move: 'Le Coup de Baguette', tag: 'Généreux et théâtral', color: '#E8287C', trim: '#F4F1EA' },
+  papy: { name: 'Papy Uppercut', move: "L'Uppercut de 1974", tag: 'Vieille école', color: '#D22B3A', trim: '#F4F1EA' }
 };
 export const BD_BOSS = { name: 'Le Bide', color: '#5A2A7A' } as const;
 
@@ -142,7 +155,7 @@ export const spritePoseOf = (pose: Pose | undefined, spritePose?: string) => spr
 export function faceFor(who: SpriteLook['who'], expr: string): FaceMeta | null {
   return SPRITES[who].faces[expr] ?? null;
 }
-/** Le Bide garde ses couleurs : seuls les trois combattants des joueurs ont des calques de teinte. */
+/** Le Bide garde ses couleurs : seuls les combattants des joueurs ont des calques de teinte. */
 export const tintable = (who: SpriteLook['who']) => who !== 'bide';
 export const spriteUrl = (who: string, pose: string, layer?: 'c' | 'b') => `${BD_BASE}${who}-${pose}${layer ? `.${layer}` : ''}.webp`;
 export const faceUrl = (who: string, expr: string, layer?: 'c' | 'o') => `${BD_BASE}${who}-f-${expr}${layer ? `.${layer}` : ''}.webp`;

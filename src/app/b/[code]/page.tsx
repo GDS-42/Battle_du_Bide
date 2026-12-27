@@ -8,7 +8,7 @@ import { battles } from '@/lib/db/schema';
 import { battleStatus, battleToday, displayName, fighterFor, loadBundle, type MemberRow } from '@/lib/battles';
 import type { StickerName } from '@/lib/art';
 import { rewardsFor } from '@/lib/career';
-import { BD_KEYS } from '@/lib/fighter/bd';
+import { BD_KEYS, poseFor } from '@/lib/fighter/bd';
 import { fighterStyle } from '@/lib/look';
 import { joinBattle } from '@/app/actions/battle';
 import { Fighter } from '@/components/Fighter';
@@ -66,9 +66,9 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
             <span className="block whitespace-nowrap text-[min(46px,11.5cqw)]">TE DÉFIE&nbsp;!</span>
           </h1>
         </div>
-        {/* El Tornado, le plus grand, est un peu réduit : sa tête passerait sous le titre. */}
+        {/* Les plus grands sont un peu réduits : leur tête passerait sous le titre. */}
         <div className="absolute bottom-[18px] left-[max(-26px,50%-214px)]" aria-hidden>
-          <div className="bdx-idle" style={{ transformOrigin: '50% 94%' }}>{hostLook ? <Fighter cfg={{ ...hostLook, w: hostLook.sprite?.who === 'tornado' ? 196 : 212 }} /> : null}</div>
+          <div className="bdx-idle" style={{ transformOrigin: '50% 94%' }}>{hostLook ? <Fighter cfg={{ ...hostLook, w: hostLook.sprite && poseFor(hostLook.sprite.who, 'garde').meta.h > 188 ? 196 : 212 }} /> : null}</div>
         </div>
         <div className="absolute bottom-[34px] right-[max(-24px,50%-206px)]">
           <div className="bdx-idle" style={{ transformOrigin: '50% 94%', animationDelay: '-.8s' }}><Mystere bd={style === 'bd'} who={rival} w={188} /></div>

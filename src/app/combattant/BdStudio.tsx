@@ -78,15 +78,14 @@ export function BdStudio({ initial, look, next }: { initial: StudioInitial; look
           </RingScene>
 
           <section className="flex flex-col gap-6 px-4 pb-6 pt-5">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-4 gap-2 max-[359px]:gap-1.5" role="group" aria-label="Ton combattant">
               {BD_KEYS.map((key) => (
                 <button key={key} type="button" onClick={() => choose(key)} aria-pressed={key === bd}
                   className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border-[3px] border-encre text-center ${key === bd ? 'bg-soleil text-encre shadow-[0_0_0_3px_#FFD23D,0_8px_0_#140A22]' : 'bg-violet-2 shadow-[0_5px_0_#140A22]'}`}>
-                  <span className="relative block h-[92px] w-full overflow-hidden border-b-[3px] border-encre bg-[linear-gradient(180deg,#E8287C,#F7893B_60%,#FFD23D)]">
-                    <span className="absolute left-1/2 top-[3px] -ml-[72px]"><BdFighter look={key === bd ? shown : { who: key, color: null }} pose="garde" w={144} /></span>
+                  <span className="relative block h-[78px] w-full shrink-0 overflow-hidden border-b-[3px] border-encre bg-[linear-gradient(180deg,#E8287C,#F7893B_60%,#FFD23D)]">
+                    <span className="absolute left-1/2 top-0.5 -ml-[63px]"><BdFighter look={key === bd ? shown : { who: key, color: null }} pose="garde" w={126} /></span>
                   </span>
-                  <span className="px-1 pt-1.5 font-display text-[16px] leading-tight max-[359px]:text-[14px]">{BD_CAST[key].name}</span>
-                  <span className={`px-1 pb-2 text-[12px] leading-tight ${key === bd ? '' : 'text-lilas'}`}>{BD_CAST[key].tag}</span>
+                  <span className="grid flex-1 place-items-center px-0.5 py-1.5 font-display text-[14px] leading-[1.1] max-[359px]:text-[12.5px]">{BD_CAST[key].name}</span>
                 </button>
               ))}
             </div>

@@ -36,7 +36,9 @@ export interface FighterConfig {
 }
 
 /** Les combattants dessinés que le joueur peut choisir. */
-export type BdKey = 'bulldozer' | 'tornado' | 'fusee';
+export type BdKey =
+  | 'bulldozer' | 'reine' | 'tornado' | 'comete' | 'groove' | 'mamie'
+  | 'capitaine' | 'fusee' | 'geek' | 'lionne' | 'maestro' | 'papy';
 
 /** Allure dessinée, résolue au moment de l'affichage (elle n'est jamais stockée telle quelle). */
 export interface SpriteLook {
